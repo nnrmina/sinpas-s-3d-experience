@@ -1,0 +1,546 @@
+{
+ "schema": "sinpas-plan/1",
+ "design": "2S",
+ "layout_id": "2S-A",
+ "canonical_position": "U06",
+ "units": "mm",
+ "frame": "scan-aligned: x to the right, y down on the scan; origin = outline bbox top-left",
+ "display": "render rotates the scan 90 degrees clockwise (facade A top, C right)",
+ "scale_mm_per_px": 19.74,
+ "origin_px": [
+  572,
+  1246
+ ],
+ "bbox_mm": [
+  0,
+  0,
+  10442.5,
+  6652.4
+ ],
+ "totals": {
+  "total_m2": 67.33,
+  "living_m2": 47.45,
+  "loggia_m2": 4.85
+ },
+ "outline": {
+  "polygon": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    10442.5,
+    0.0
+   ],
+   [
+    10442.5,
+    6652.4
+   ],
+   [
+    375.1,
+    6652.4
+   ],
+   [
+    375.1,
+    3513.7
+   ],
+   [
+    0.0,
+    3513.7
+   ]
+  ],
+  "edges": [
+   "party",
+   "party",
+   "party",
+   "facade",
+   "facade",
+   "facade"
+  ]
+ },
+ "rooms": [
+  {
+   "id": "R1",
+   "source_room_id": "U06-R1",
+   "name_az": "Studiya",
+   "area_m2": 29.5,
+   "living": true,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     1954.3,
+     3296.6
+    ],
+    [
+     9949.0,
+     3296.6
+    ],
+    [
+     9949.0,
+     6573.4
+    ],
+    [
+     1954.3,
+     6573.4
+    ]
+   ]
+  },
+  {
+   "id": "R2",
+   "source_room_id": "U06-R2",
+   "name_az": "Yataq otağı",
+   "area_m2": 17.95,
+   "living": true,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     335.6,
+     197.4
+    ],
+    [
+     5675.2,
+     197.4
+    ],
+    [
+     5675.2,
+     3197.9
+    ],
+    [
+     335.6,
+     3197.9
+    ]
+   ]
+  },
+  {
+   "id": "R3",
+   "source_room_id": "U06-R3",
+   "name_az": "Holl",
+   "area_m2": 7.35,
+   "living": false,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     8132.9,
+     197.4
+    ],
+    [
+     10284.5,
+     197.4
+    ],
+    [
+     10284.5,
+     3197.9
+    ],
+    [
+     8132.9,
+     3197.9
+    ]
+   ]
+  },
+  {
+   "id": "R4",
+   "source_room_id": "U06-R4",
+   "name_az": "Dəhliz",
+   "area_m2": 3.36,
+   "living": false,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     5773.9,
+     1855.6
+    ],
+    [
+     8132.9,
+     1855.6
+    ],
+    [
+     8132.9,
+     3197.9
+    ],
+    [
+     5773.9,
+     3197.9
+    ]
+   ]
+  },
+  {
+   "id": "R5",
+   "source_room_id": "U06-R5",
+   "name_az": "S/q",
+   "area_m2": 4.32,
+   "living": false,
+   "loggia": false,
+   "wet": true,
+   "polygon": [
+    [
+     5803.6,
+     256.6
+    ],
+    [
+     7678.9,
+     256.6
+    ],
+    [
+     7678.9,
+     1796.3
+    ],
+    [
+     5803.6,
+     1796.3
+    ]
+   ]
+  },
+  {
+   "id": "R6",
+   "source_room_id": "U06-R6",
+   "name_az": "Lociya",
+   "area_m2": 4.85,
+   "living": false,
+   "loggia": true,
+   "wet": false,
+   "polygon": [
+    [
+     454.0,
+     3513.7
+    ],
+    [
+     1737.1,
+     3513.7
+    ],
+    [
+     1737.1,
+     6514.2
+    ],
+    [
+     454.0,
+     6514.2
+    ]
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "D1",
+   "kind": "loggia",
+   "rooms": [
+    "R2",
+    "R6"
+   ],
+   "run": "x",
+   "span": [
+    868.6,
+    1598.9
+   ],
+   "wall": [
+    3197.9,
+    3513.7
+   ],
+   "hinge": "a",
+   "swing": "-"
+  },
+  {
+   "id": "D2",
+   "kind": "loggia",
+   "rooms": [
+    "R1",
+    "R6"
+   ],
+   "run": "y",
+   "span": [
+    3750.6,
+    4500.7
+   ],
+   "wall": [
+    1737.1,
+    1954.3
+   ],
+   "hinge": "a",
+   "swing": "+"
+  },
+  {
+   "id": "D3",
+   "kind": "interior",
+   "rooms": [
+    "R2",
+    "R4"
+   ],
+   "run": "y",
+   "span": [
+    2250.4,
+    3040.0
+   ],
+   "wall": [
+    5675.2,
+    5773.9
+   ],
+   "hinge": "b",
+   "swing": "-"
+  },
+  {
+   "id": "D4",
+   "kind": "interior",
+   "rooms": [
+    "R5",
+    "R4"
+   ],
+   "run": "x",
+   "span": [
+    6593.2,
+    7284.1
+   ],
+   "wall": [
+    1796.3,
+    1855.6
+   ],
+   "hinge": "a",
+   "swing": "+"
+  },
+  {
+   "id": "D5",
+   "kind": "interior",
+   "rooms": [
+    "R1",
+    "R4"
+   ],
+   "run": "x",
+   "span": [
+    7422.2,
+    8152.6
+   ],
+   "wall": [
+    3197.9,
+    3296.6
+   ],
+   "hinge": "b",
+   "swing": "+"
+  },
+  {
+   "id": "D6",
+   "kind": "entrance",
+   "rooms": [
+    "R3",
+    "OUT"
+   ],
+   "run": "x",
+   "span": [
+    9119.9,
+    10146.4
+   ],
+   "wall": [
+    0.0,
+    197.4
+   ],
+   "hinge": "a",
+   "swing": "-"
+  }
+ ],
+ "entrance": "D6",
+ "windows": [
+  {
+   "id": "W1",
+   "kind": "window",
+   "room": "R2",
+   "run": "y",
+   "span": [
+    315.8,
+    2585.9
+   ],
+   "wall": [
+    0.0,
+    335.6
+   ]
+  },
+  {
+   "id": "W2",
+   "kind": "window",
+   "room": "R1",
+   "run": "y",
+   "span": [
+    4579.7,
+    5566.7
+   ],
+   "wall": [
+    1737.1,
+    1954.3
+   ]
+  },
+  {
+   "id": "P1",
+   "kind": "parapet",
+   "room": "R6",
+   "run": "y",
+   "span": [
+    3513.7,
+    6514.2
+   ],
+   "wall": [
+    375.1,
+    454.0
+   ]
+  }
+ ],
+ "shafts": [
+  {
+   "id": "V1",
+   "kind": "vent",
+   "counted_in": "R5",
+   "basis": "Inference",
+   "polygon": [
+    [
+     7718.3,
+     256.6
+    ],
+    [
+     8132.9,
+     256.6
+    ],
+    [
+     8132.9,
+     1796.3
+    ],
+    [
+     7718.3,
+     1796.3
+    ]
+   ]
+  },
+  {
+   "id": "V2",
+   "kind": "vent",
+   "counted_in": "R1",
+   "basis": "Inference",
+   "note": "U07 has the mirrored block on its side of the party wall",
+   "polygon": [
+    [
+     9968.7,
+     3257.1
+    ],
+    [
+     10403.0,
+     3257.1
+    ],
+    [
+     10403.0,
+     6533.9
+    ],
+    [
+     9968.7,
+     6533.9
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  {
+   "id": "C1",
+   "basis": "Inference",
+   "note": "inside the wall, on axis x=621 px",
+   "polygon": [
+    [
+     631.7,
+     0.0
+    ],
+    [
+     1520.0,
+     0.0
+    ],
+    [
+     1520.0,
+     197.4
+    ],
+    [
+     631.7,
+     197.4
+    ]
+   ]
+  },
+  {
+   "id": "C2",
+   "basis": "Inference",
+   "note": "inside the wall, near axis x=937.6 px",
+   "polygon": [
+    [
+     6909.0,
+     0.0
+    ],
+    [
+     7718.3,
+     0.0
+    ],
+    [
+     7718.3,
+     236.9
+    ],
+    [
+     6909.0,
+     236.9
+    ]
+   ]
+  },
+  {
+   "id": "C3",
+   "basis": "Inference",
+   "note": "inside the wall",
+   "polygon": [
+    [
+     631.7,
+     6514.2
+    ],
+    [
+     1559.5,
+     6514.2
+    ],
+    [
+     1559.5,
+     6652.4
+    ],
+    [
+     631.7,
+     6652.4
+    ]
+   ]
+  },
+  {
+   "id": "C4",
+   "basis": "Inference",
+   "note": "inside the wall",
+   "polygon": [
+    [
+     6909.0,
+     6573.4
+    ],
+    [
+     7777.6,
+     6573.4
+    ],
+    [
+     7777.6,
+     6652.4
+    ],
+    [
+     6909.0,
+     6652.4
+    ]
+   ]
+  }
+ ],
+ "trace": {
+  "date": "2026-12-07",
+  "method": "Rectangles along inner wall faces read on gridded zooms of the scan (2.5x-5x, 5 px grid; _qa/U06_*). Single-line partitions are traced as 5 px (~100 mm) walls centred on the scan line.",
+  "basis": "Observed (geometry read from scan); column/vent identification and door swings drawn at 90 deg are Inference",
+  "notes": [
+   "Holl and Dəhliz are one open space on the scan (no wall). The split line x=984 px continues the right face of the S/q vent block V1.",
+   "A short wall stub between Holl and Dəhliz (x 984-1010 px, y 1340 px) is left out: its purpose is unclear.",
+   "Party wall to the flat above (U04/corridor side) is 1240-1256 px thick; the entrance part of the Holl reaches y=1249 px (door recess), traced as a straight Holl wall at y=1256 px.",
+   "Yataq otağı top-left corner (x 589-603 px) reaches y=1249 px on the scan (small niche); traced straight at y=1256 px.",
+   "Studiya left face: 668 px at the loggia door/window, 675 px at the pier below; traced at 671 px.",
+   "Hatched rectangles C1-C4 sit on the wall lines at x 604-651 and 922-966 px: read as columns (Inference); clipped at the outline.",
+   "V1 (beside S/q) and V2 (along the U07 party wall) are white boxes with inner channels: read as ventilation blocks (Inference). V1 is counted in S/q, V2 in Studiya: with them the axis areas match the printed areas.",
+   "Entrance door wall is cut from the flat outline (party-wall line, y=1246 px) to the Holl face, so the leaf starts at the drawn wall edge. The scan shows the leaf opening into the common corridor."
+  ]
+ }
+}

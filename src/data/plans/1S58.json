@@ -1,0 +1,582 @@
+{
+ "schema": "sinpas-plan/1",
+ "design": "1S58",
+ "layout_id": "1S58-A",
+ "canonical_position": "U04",
+ "units": "mm",
+ "frame": "scan-aligned: x to the right, y down on the scan; origin = outline bbox top-left",
+ "display": "render rotates the scan 90 degrees clockwise (facade A top, C right)",
+ "scale_mm_per_px": 19.74,
+ "origin_px": [
+  572,
+  906.5
+ ],
+ "bbox_mm": [
+  0,
+  0,
+  9060.7,
+  6701.7
+ ],
+ "totals": {
+  "total_m2": 57.86,
+  "living_m2": 46.0,
+  "loggia_m2": 4.5
+ },
+ "outline": {
+  "polygon": [
+   [
+    355.3,
+    0.0
+   ],
+   [
+    9060.7,
+    0.0
+   ],
+   [
+    9060.7,
+    6701.7
+   ],
+   [
+    0.0,
+    6701.7
+   ],
+   [
+    0.0,
+    3010.3
+   ],
+   [
+    355.3,
+    3010.3
+   ]
+  ],
+  "edges": [
+   "party",
+   "party",
+   "party",
+   "facade",
+   "facade",
+   "facade"
+  ]
+ },
+ "rooms": [
+  {
+   "id": "R1",
+   "source_room_id": "U04-R1",
+   "name_az": "Studiya",
+   "area_m2": 30.8,
+   "living": true,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     296.1,
+     3306.4
+    ],
+    [
+     8468.5,
+     3306.4
+    ],
+    [
+     8468.5,
+     6632.6
+    ],
+    [
+     7757.8,
+     6632.6
+    ],
+    [
+     7757.8,
+     6504.3
+    ],
+    [
+     6889.3,
+     6504.3
+    ],
+    [
+     6889.3,
+     6632.6
+    ],
+    [
+     1500.2,
+     6632.6
+    ],
+    [
+     1500.2,
+     6504.3
+    ],
+    [
+     641.5,
+     6504.3
+    ],
+    [
+     641.5,
+     6632.6
+    ],
+    [
+     296.1,
+     6632.6
+    ]
+   ]
+  },
+  {
+   "id": "R2",
+   "source_room_id": "U04-R2",
+   "name_az": "Yataq otağı",
+   "area_m2": 15.2,
+   "living": true,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     2023.3,
+     207.3
+    ],
+    [
+     6573.4,
+     207.3
+    ],
+    [
+     6573.4,
+     3207.7
+    ],
+    [
+     1993.7,
+     3207.7
+    ],
+    [
+     1993.7,
+     2872.2
+    ],
+    [
+     1796.3,
+     2872.2
+    ],
+    [
+     1796.3,
+     1095.6
+    ],
+    [
+     2023.3,
+     1095.6
+    ]
+   ]
+  },
+  {
+   "id": "R3",
+   "source_room_id": "U04-R3",
+   "name_az": "Dəhliz",
+   "area_m2": 3.45,
+   "living": false,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     6672.1,
+     1835.8
+    ],
+    [
+     8764.6,
+     1835.8
+    ],
+    [
+     8764.6,
+     2003.6
+    ],
+    [
+     8922.5,
+     2003.6
+    ],
+    [
+     8922.5,
+     3030.1
+    ],
+    [
+     8764.6,
+     3030.1
+    ],
+    [
+     8764.6,
+     3207.7
+    ],
+    [
+     6672.1,
+     3207.7
+    ]
+   ]
+  },
+  {
+   "id": "R4",
+   "source_room_id": "U04-R4",
+   "name_az": "S/q",
+   "area_m2": 3.91,
+   "living": false,
+   "loggia": false,
+   "wet": true,
+   "polygon": [
+    [
+     6672.1,
+     207.3
+    ],
+    [
+     8448.7,
+     207.3
+    ],
+    [
+     8448.7,
+     1707.5
+    ],
+    [
+     6672.1,
+     1707.5
+    ]
+   ]
+  },
+  {
+   "id": "R5",
+   "source_room_id": "U04-R5",
+   "name_az": "Lociya",
+   "area_m2": 4.5,
+   "living": false,
+   "loggia": true,
+   "wet": false,
+   "polygon": [
+    [
+     414.5,
+     207.3
+    ],
+    [
+     1697.6,
+     207.3
+    ],
+    [
+     1697.6,
+     2921.5
+    ],
+    [
+     414.5,
+     2921.5
+    ]
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "D1",
+   "kind": "loggia",
+   "rooms": [
+    "R1",
+    "R5"
+   ],
+   "run": "x",
+   "span": [
+    769.9,
+    1539.7
+   ],
+   "wall": [
+    2921.5,
+    3306.4
+   ],
+   "hinge": "b",
+   "swing": "+"
+  },
+  {
+   "id": "D2",
+   "kind": "loggia",
+   "rooms": [
+    "R2",
+    "R5"
+   ],
+   "run": "y",
+   "span": [
+    2181.3,
+    2891.9
+   ],
+   "wall": [
+    1697.6,
+    1796.3
+   ],
+   "hinge": "b",
+   "swing": "+"
+  },
+  {
+   "id": "D3",
+   "kind": "interior",
+   "rooms": [
+    "R2",
+    "R3"
+   ],
+   "run": "y",
+   "span": [
+    2181.3,
+    2970.9
+   ],
+   "wall": [
+    6573.4,
+    6672.1
+   ],
+   "hinge": "a",
+   "swing": "-"
+  },
+  {
+   "id": "D4",
+   "kind": "interior",
+   "rooms": [
+    "R1",
+    "R3"
+   ],
+   "run": "x",
+   "span": [
+    7007.7,
+    7797.3
+   ],
+   "wall": [
+    3207.7,
+    3306.4
+   ],
+   "hinge": "a",
+   "swing": "+"
+  },
+  {
+   "id": "D5",
+   "kind": "interior",
+   "rooms": [
+    "R4",
+    "R3"
+   ],
+   "run": "x",
+   "span": [
+    7264.3,
+    8014.4
+   ],
+   "wall": [
+    1707.5,
+    1835.8
+   ],
+   "hinge": "b",
+   "swing": "+"
+  },
+  {
+   "id": "D6",
+   "kind": "entrance",
+   "rooms": [
+    "R3",
+    "OUT"
+   ],
+   "run": "y",
+   "span": [
+    2043.1,
+    2990.6
+   ],
+   "wall": [
+    8922.5,
+    9060.7
+   ],
+   "hinge": "b",
+   "swing": "+"
+  }
+ ],
+ "entrance": "D6",
+ "windows": [
+  {
+   "id": "W1",
+   "kind": "window",
+   "room": "R1",
+   "run": "y",
+   "span": [
+    4115.8,
+    6405.6
+   ],
+   "wall": [
+    0.0,
+    296.1
+   ]
+  },
+  {
+   "id": "W2",
+   "kind": "window",
+   "room": "R2",
+   "run": "y",
+   "span": [
+    1144.9,
+    2181.3
+   ],
+   "wall": [
+    1697.6,
+    1796.3
+   ]
+  },
+  {
+   "id": "P1",
+   "kind": "parapet",
+   "room": "R5",
+   "run": "y",
+   "span": [
+    207.3,
+    2921.5
+   ],
+   "wall": [
+    355.3,
+    414.5
+   ]
+  }
+ ],
+ "shafts": [
+  {
+   "id": "V1",
+   "kind": "vent",
+   "counted_in": "R4",
+   "basis": "Inference",
+   "polygon": [
+    [
+     8488.2,
+     227.0
+    ],
+    [
+     8883.0,
+     227.0
+    ],
+    [
+     8883.0,
+     1707.5
+    ],
+    [
+     8488.2,
+     1707.5
+    ]
+   ]
+  },
+  {
+   "id": "V2",
+   "kind": "vent",
+   "counted_in": "R1",
+   "basis": "Inference",
+   "note": "column of vent boxes along the corridor wall",
+   "polygon": [
+    [
+     8488.2,
+     3326.2
+    ],
+    [
+     8902.7,
+     3326.2
+    ],
+    [
+     8902.7,
+     6603.0
+    ],
+    [
+     8488.2,
+     6603.0
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  {
+   "id": "C1",
+   "basis": "Inference",
+   "note": "inside the wall",
+   "polygon": [
+    [
+     572.5,
+     0.0
+    ],
+    [
+     1500.2,
+     0.0
+    ],
+    [
+     1500.2,
+     207.3
+    ],
+    [
+     572.5,
+     207.3
+    ]
+   ]
+  },
+  {
+   "id": "C2",
+   "basis": "Inference",
+   "note": "inside the wall",
+   "polygon": [
+    [
+     6820.2,
+     0.0
+    ],
+    [
+     8152.6,
+     0.0
+    ],
+    [
+     8152.6,
+     207.3
+    ],
+    [
+     6820.2,
+     207.3
+    ]
+   ]
+  },
+  {
+   "id": "C3",
+   "basis": "Inference",
+   "note": "on axis x=621 px",
+   "polygon": [
+    [
+     641.5,
+     6504.3
+    ],
+    [
+     1500.2,
+     6504.3
+    ],
+    [
+     1500.2,
+     6701.7
+    ],
+    [
+     641.5,
+     6701.7
+    ]
+   ]
+  },
+  {
+   "id": "C4",
+   "basis": "Inference",
+   "note": "near axis x=937.6 px",
+   "polygon": [
+    [
+     6889.3,
+     6504.3
+    ],
+    [
+     7757.8,
+     6504.3
+    ],
+    [
+     7757.8,
+     6701.7
+    ],
+    [
+     6889.3,
+     6701.7
+    ]
+   ]
+  }
+ ],
+ "trace": {
+  "date": "2026-12-07",
+  "method": "Rectangles along inner wall faces read on gridded zooms of the scan (2x, 4x, 6x; 5 px grid). Single-line partitions are traced as 5 px (~100 mm) walls centred on the scan line.",
+  "basis": "Observed (geometry read from scan); column/vent identification and door D3 leaf are Inference",
+  "notes": [
+   "Studiya and Yataq otağı/Dəhliz are split by one grey partition line at y 1069-1074 px; Yataq otağı and S/q/Dəhliz by a line at x 905-910 px.",
+   "D3 (Yataq otağı - Dəhliz): the scan shows the opening (y 1017-1057 px) but no leaf on U04. The leaf is taken from the mirror twin U10, where it is drawn (hinge at the end toward S/q, opens into Yataq otağı). Inference.",
+   "V1, V2: column of white boxes with inner channels along the corridor wall (x 1002-1023 px); read as ventilation blocks (Inference), counted in S/q and Studiya.",
+   "C1, C2: hatched blocks inside the top wall (toward the stair core); C3, C4: hatched blocks at the bottom wall that stick ~130 mm into the Studiya (Studiya polygon is notched there). Read as columns (Inference).",
+   "Area check (axis, +-6 %): Studiya 1.011 and Lociya 0.992 pass; Yataq otağı 1.066, Dəhliz 1.065 and S/q 1.176 fail with the outline from polygons.json. Cause 1 (Observed): the top wall toward the stair core is thick (y 896-917 px, axis dash at y 906.5) and the corridor wall line is at x 1029-1032.5 px, but the outline runs at y 902 and x 1033 px, i.e. near the outer faces, so check_trace gives the rooms along those walls too much wall. With the outline moved to the wall centres (y 906.5, x 1029 px; scratch test only, outline not changed) Yataq otağı is 1.034 and Dəhliz 1.022 (pass), S/q 1.092 (still fails).",
+   "S/q (printed 3.91 m2) cannot pass without shrinking it below what the scan shows. Its traced geometry (net 2.67 m2, 90 x 76 px, plus the vent column V1 with an arrow pointing into the S/q) is almost the same as the S/q of 1S59 (net 2.74 m2, printed 4.14 m2). The printed 3.91 therefore seems to follow a different measuring rule (for example without the vent column: axis then ~3.2 m2). Kept as seen on the scan; the printed area is shown on the plan (Inference, to be checked against the CAD file).",
+   "Outline fix 2026-12-07 (integration): core wall edge moved from y 902 to 906.5 px (wall 896-917, axis dash 906.5, Observed) and corridor edge from x 1033 to 1031 px (centre of the corridor wall line 1029-1032.5, Observed). Party edges must be wall centre lines (SCHEMA). polygons.json is unchanged."
+  ]
+ }
+}

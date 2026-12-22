@@ -1,0 +1,352 @@
+{
+ "schema": "sinpas-mebel/1",
+ "design": "2S",
+ "frame": "scan-aligned mm of data/2S.json (x right, y down on the scan). Display = scan rotated 90 deg clockwise.",
+ "basis": "Proposed: illustrative furniture for the sales plan; not part of the project documents.",
+ "date": "2026-12-08",
+ "notes": [
+  "Kitchen line and fridge placed along the bottom wall of the Studiya, in front of the ventilation block V2 (Inference: kitchens sit next to the vent; the scan shows no kitchen).",
+  "S/q fixtures: bath along the top wall, WC on the right wall, basin and washing machine on the bottom wall (Proposed; the scan shows no fixtures we rely on).",
+  "Dəhliz is a passage with three doors: only a small plant. Holl gets a wardrobe on the bottom wall and a shoe cabinet beside the entrance.",
+  "Studiya has one window (to the loggia); no window is added on the long left wall."
+ ],
+ "labels": {
+  "R6": {
+   "side": "left"
+  },
+  "R1": {
+   "side": "left"
+  },
+  "R2": {
+   "side": "right"
+  },
+  "R5": {
+   "side": "right"
+  },
+  "R4": {
+   "side": "bottom"
+  },
+  "R3": {
+   "side": "bottom"
+  }
+ },
+ "items": [
+  {
+   "id": "F1",
+   "type": "rug",
+   "room": "R1",
+   "x0": 3700,
+   "y0": 3852.4,
+   "rot": 180,
+   "w": 2400,
+   "d": 1700,
+   "opts": {
+    "color": "sand"
+   }
+  },
+  {
+   "id": "F2",
+   "type": "sofa_3",
+   "room": "R1",
+   "x0": 3850,
+   "y0": 5623.4,
+   "rot": 180
+  },
+  {
+   "id": "F3",
+   "type": "coffee_table",
+   "room": "R1",
+   "x0": 4400,
+   "y0": 4602.4,
+   "rot": 180
+  },
+  {
+   "id": "F4",
+   "type": "tv_unit",
+   "room": "R1",
+   "x0": 4150,
+   "y0": 3296.4,
+   "rot": 0
+  },
+  {
+   "id": "F5",
+   "type": "armchair",
+   "room": "R1",
+   "x0": 2850,
+   "y0": 4502.4,
+   "rot": 270
+  },
+  {
+   "id": "F6",
+   "type": "plant_l",
+   "room": "R1",
+   "x0": 2000,
+   "y0": 5832.4,
+   "rot": 270,
+   "opts": {
+    "seed": 2
+   }
+  },
+  {
+   "id": "F7",
+   "type": "plant_m",
+   "room": "R1",
+   "x0": 3450,
+   "y0": 3302.4,
+   "rot": 0,
+   "opts": {
+    "seed": 5
+   }
+  },
+  {
+   "id": "F8",
+   "type": "side_table",
+   "room": "R1",
+   "x0": 6100,
+   "y0": 6102.4,
+   "rot": 180
+  },
+  {
+   "id": "F9",
+   "type": "dining_4",
+   "room": "R1",
+   "x0": 7150,
+   "y0": 4252.4,
+   "rot": 180
+  },
+  {
+   "id": "F10",
+   "type": "kitchen_line",
+   "room": "R1",
+   "x0": 9349,
+   "y0": 3973.4,
+   "rot": 90,
+   "w": 2600,
+   "opts": {
+    "sink_at": 0.55,
+    "hob_at": 0.2
+   }
+  },
+  {
+   "id": "F11",
+   "type": "fridge",
+   "room": "R1",
+   "x0": 9299,
+   "y0": 3342.4,
+   "rot": 90
+  },
+  {
+   "id": "F12",
+   "type": "dresser",
+   "room": "R1",
+   "x0": 5950,
+   "y0": 3296.4,
+   "rot": 0
+  },
+  {
+   "id": "F20",
+   "type": "rug",
+   "room": "R2",
+   "x0": 1750,
+   "y0": 802.4,
+   "rot": 0,
+   "w": 2300,
+   "d": 1700,
+   "opts": {
+    "color": "linen"
+   }
+  },
+  {
+   "id": "F21",
+   "type": "bed_double",
+   "room": "R2",
+   "x0": 1900,
+   "y0": 197.4,
+   "rot": 0
+  },
+  {
+   "id": "F22",
+   "type": "nightstand",
+   "room": "R2",
+   "x0": 1450,
+   "y0": 197.4,
+   "rot": 0
+  },
+  {
+   "id": "F23",
+   "type": "nightstand",
+   "room": "R2",
+   "x0": 3500,
+   "y0": 197.4,
+   "rot": 0
+  },
+  {
+   "id": "F24",
+   "type": "wardrobe",
+   "room": "R2",
+   "x0": 5075,
+   "y0": 202.4,
+   "rot": 90,
+   "w": 2000
+  },
+  {
+   "id": "F25",
+   "type": "desk",
+   "room": "R2",
+   "x0": 3750,
+   "y0": 2148.4,
+   "rot": 180,
+   "w": 1000
+  },
+  {
+   "id": "F26",
+   "type": "armchair",
+   "room": "R2",
+   "x0": 650,
+   "y0": 1452.4,
+   "rot": 270
+  },
+  {
+   "id": "F27",
+   "type": "side_table",
+   "room": "R2",
+   "x0": 700,
+   "y0": 902.4,
+   "rot": 270
+  },
+  {
+   "id": "F28",
+   "type": "plant_m",
+   "room": "R2",
+   "x0": 350,
+   "y0": 2652.4,
+   "rot": 270,
+   "opts": {
+    "seed": 7
+   }
+  },
+  {
+   "id": "F30",
+   "type": "wardrobe",
+   "room": "R3",
+   "x0": 9684,
+   "y0": 952.4,
+   "rot": 90,
+   "w": 2200
+  },
+  {
+   "id": "F31",
+   "type": "shoe_cabinet",
+   "room": "R3",
+   "x0": 8250,
+   "y0": 197.4,
+   "rot": 0,
+   "w": 800
+  },
+  {
+   "id": "F32",
+   "type": "rug",
+   "room": "R3",
+   "x0": 8700,
+   "y0": 1152.4,
+   "rot": 270,
+   "w": 1200,
+   "d": 800,
+   "opts": {
+    "color": "grey"
+   }
+  },
+  {
+   "id": "F33",
+   "type": "plant_s",
+   "room": "R4",
+   "x0": 5800,
+   "y0": 1882.4,
+   "rot": 270,
+   "opts": {
+    "seed": 8
+   }
+  },
+  {
+   "id": "F40",
+   "type": "bath",
+   "room": "R5",
+   "x0": 5804,
+   "y0": 276.4,
+   "rot": 270,
+   "w": 1500
+  },
+  {
+   "id": "F41",
+   "type": "wc",
+   "room": "R5",
+   "x0": 6670,
+   "y0": 256.4,
+   "rot": 0
+  },
+  {
+   "id": "F42",
+   "type": "washer",
+   "room": "R5",
+   "x0": 7079,
+   "y0": 682.4,
+   "rot": 90
+  },
+  {
+   "id": "F43",
+   "type": "basin",
+   "room": "R5",
+   "x0": 7289,
+   "y0": 1332.4,
+   "rot": 90,
+   "w": 450,
+   "d": 390
+  },
+  {
+   "id": "F50",
+   "type": "lounge_chair",
+   "room": "R6",
+   "x0": 620,
+   "y0": 5822.4,
+   "rot": 180
+  },
+  {
+   "id": "F51",
+   "type": "cafe_table",
+   "room": "R6",
+   "x0": 670,
+   "y0": 5222.4,
+   "rot": 270
+  },
+  {
+   "id": "F52",
+   "type": "lounge_chair",
+   "room": "R6",
+   "x0": 620,
+   "y0": 4522.4,
+   "rot": 0
+  },
+  {
+   "id": "F53",
+   "type": "plant_s",
+   "room": "R6",
+   "x0": 640,
+   "y0": 4072.4,
+   "rot": 270,
+   "opts": {
+    "seed": 1
+   }
+  },
+  {
+   "id": "F54",
+   "type": "plant_s",
+   "room": "R6",
+   "x0": 1340,
+   "y0": 6142.4,
+   "rot": 270,
+   "opts": {
+    "seed": 6
+   }
+  }
+ ]
+}

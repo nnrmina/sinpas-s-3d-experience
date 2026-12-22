@@ -1,0 +1,612 @@
+{
+ "schema": "sinpas-plan/1",
+ "design": "1K",
+ "layout_id": "1K-A",
+ "canonical_position": "U05",
+ "units": "mm",
+ "frame": "scan-aligned: x to the right, y down on the scan; origin = outline bbox top-left",
+ "display": "render rotates the scan 90 degrees clockwise (facade A top, C right)",
+ "scale_mm_per_px": 19.74,
+ "origin_px": [
+  1172,
+  902
+ ],
+ "bbox_mm": [
+  0,
+  0,
+  8981.7,
+  6790.6
+ ],
+ "totals": {
+  "total_m2": 58.72,
+  "living_m2": 24.55,
+  "loggia_m2": 4.65
+ },
+ "outline": {
+  "polygon": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    8685.6,
+    0.0
+   ],
+   [
+    8685.6,
+    3099.2
+   ],
+   [
+    8981.7,
+    3099.2
+   ],
+   [
+    8981.7,
+    6790.6
+   ],
+   [
+    0.0,
+    6790.6
+   ]
+  ],
+  "edges": [
+   "party",
+   "facade",
+   "facade",
+   "facade",
+   "party",
+   "party"
+  ]
+ },
+ "rooms": [
+  {
+   "id": "R1",
+   "source_room_id": "U05-R1",
+   "name_az": "Ümumi otaq",
+   "area_m2": 24.55,
+   "living": true,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     2092.4,
+     3306.4
+    ],
+    [
+     6988.0,
+     3306.4
+    ],
+    [
+     6988.0,
+     3375.5
+    ],
+    [
+     8685.6,
+     3375.5
+    ],
+    [
+     8685.6,
+     6711.6
+    ],
+    [
+     2092.4,
+     6711.6
+    ]
+   ]
+  },
+  {
+   "id": "R2",
+   "source_room_id": "U05-R2",
+   "name_az": "Mətbəx",
+   "area_m2": 16.35,
+   "living": false,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     2526.7,
+     197.4
+    ],
+    [
+     6988.0,
+     197.4
+    ],
+    [
+     6988.0,
+     1105.4
+    ],
+    [
+     7106.4,
+     1105.4
+    ],
+    [
+     7106.4,
+     3207.7
+    ],
+    [
+     2072.7,
+     3207.7
+    ],
+    [
+     2072.7,
+     2003.6
+    ],
+    [
+     2526.7,
+     2003.6
+    ]
+   ]
+  },
+  {
+   "id": "R3",
+   "source_room_id": "U05-R3",
+   "name_az": "Dəhliz",
+   "area_m2": 5.0,
+   "living": false,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     197.4,
+     2003.6
+    ],
+    [
+     1934.5,
+     2003.6
+    ],
+    [
+     1934.5,
+     4421.8
+    ],
+    [
+     197.4,
+     4421.8
+    ]
+   ]
+  },
+  {
+   "id": "R4",
+   "source_room_id": "U05-R4",
+   "name_az": "S/q",
+   "area_m2": 4.56,
+   "living": false,
+   "loggia": false,
+   "wet": true,
+   "polygon": [
+    [
+     256.6,
+     4520.5
+    ],
+    [
+     1816.1,
+     4520.5
+    ],
+    [
+     1816.1,
+     6178.6
+    ],
+    [
+     256.6,
+     6178.6
+    ]
+   ]
+  },
+  {
+   "id": "R5",
+   "source_room_id": "U05-R5",
+   "name_az": "Saxlanc",
+   "area_m2": 3.61,
+   "living": false,
+   "loggia": false,
+   "wet": false,
+   "polygon": [
+    [
+     493.5,
+     217.1
+    ],
+    [
+     1835.8,
+     217.1
+    ],
+    [
+     1835.8,
+     1904.9
+    ],
+    [
+     493.5,
+     1904.9
+    ]
+   ]
+  },
+  {
+   "id": "R6",
+   "source_room_id": "U05-R6",
+   "name_az": "Lociya",
+   "area_m2": 4.65,
+   "living": false,
+   "loggia": true,
+   "wet": false,
+   "polygon": [
+    [
+     7323.5,
+     217.1
+    ],
+    [
+     8547.4,
+     217.1
+    ],
+    [
+     8547.4,
+     3118.9
+    ],
+    [
+     7323.5,
+     3118.9
+    ]
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "D1",
+   "kind": "entrance",
+   "rooms": [
+    "R3",
+    "OUT"
+   ],
+   "run": "y",
+   "span": [
+    2526.7,
+    3474.2
+   ],
+   "wall": [
+    0.0,
+    197.4
+   ],
+   "hinge": "b",
+   "swing": "-"
+  },
+  {
+   "id": "D2",
+   "kind": "interior",
+   "rooms": [
+    "R5",
+    "R3"
+   ],
+   "run": "x",
+   "span": [
+    710.6,
+    1421.3
+   ],
+   "wall": [
+    1904.9,
+    2003.6
+   ],
+   "hinge": "a",
+   "swing": "+"
+  },
+  {
+   "id": "D3",
+   "kind": "interior",
+   "rooms": [
+    "R2",
+    "R3"
+   ],
+   "run": "y",
+   "span": [
+    2003.6,
+    2921.5
+   ],
+   "wall": [
+    1934.5,
+    2072.7
+   ],
+   "hinge": "b",
+   "swing": "+"
+  },
+  {
+   "id": "D4",
+   "kind": "interior",
+   "rooms": [
+    "R1",
+    "R3"
+   ],
+   "run": "y",
+   "span": [
+    3395.3,
+    4224.4
+   ],
+   "wall": [
+    1934.5,
+    2092.4
+   ],
+   "hinge": "a",
+   "swing": "+"
+  },
+  {
+   "id": "D5",
+   "kind": "interior",
+   "rooms": [
+    "R4",
+    "R3"
+   ],
+   "run": "x",
+   "span": [
+    454.0,
+    1184.4
+   ],
+   "wall": [
+    4421.8,
+    4520.5
+   ],
+   "hinge": "a",
+   "swing": "-"
+  },
+  {
+   "id": "D6",
+   "kind": "loggia",
+   "rooms": [
+    "R2",
+    "R6"
+   ],
+   "run": "y",
+   "span": [
+    2191.1,
+    2901.8
+   ],
+   "wall": [
+    7106.4,
+    7323.5
+   ],
+   "hinge": "b",
+   "swing": "-"
+  },
+  {
+   "id": "D7",
+   "kind": "loggia",
+   "rooms": [
+    "R1",
+    "R6"
+   ],
+   "run": "x",
+   "span": [
+    7284.1,
+    8014.4
+   ],
+   "wall": [
+    3118.9,
+    3375.5
+   ],
+   "hinge": "b",
+   "swing": "+"
+  }
+ ],
+ "entrance": "D1",
+ "windows": [
+  {
+   "id": "W1",
+   "kind": "window",
+   "room": "R1",
+   "run": "y",
+   "span": [
+    4204.6,
+    6494.5
+   ],
+   "wall": [
+    8685.6,
+    8981.7
+   ]
+  },
+  {
+   "id": "W2",
+   "kind": "window",
+   "room": "R2",
+   "run": "y",
+   "span": [
+    1105.4,
+    2171.4
+   ],
+   "wall": [
+    7106.4,
+    7323.5
+   ]
+  },
+  {
+   "id": "P1",
+   "kind": "parapet",
+   "room": "R6",
+   "run": "y",
+   "span": [
+    217.1,
+    3099.2
+   ],
+   "wall": [
+    8547.4,
+    8685.6
+   ]
+  }
+ ],
+ "shafts": [
+  {
+   "id": "V1",
+   "kind": "vent",
+   "counted_in": "R5",
+   "basis": "Inference",
+   "polygon": [
+    [
+     79.0,
+     217.1
+    ],
+    [
+     493.5,
+     217.1
+    ],
+    [
+     493.5,
+     1934.5
+    ],
+    [
+     79.0,
+     1934.5
+    ]
+   ]
+  },
+  {
+   "id": "V2",
+   "kind": "vent",
+   "counted_in": "R2",
+   "basis": "Inference",
+   "polygon": [
+    [
+     2131.9,
+     217.1
+    ],
+    [
+     2507.0,
+     217.1
+    ],
+    [
+     2507.0,
+     1974.0
+    ],
+    [
+     2131.9,
+     1974.0
+    ]
+   ]
+  },
+  {
+   "id": "V3",
+   "kind": "vent",
+   "counted_in": "R4",
+   "basis": "Inference",
+   "polygon": [
+    [
+     256.6,
+     6198.4
+    ],
+    [
+     1816.1,
+     6198.4
+    ],
+    [
+     1816.1,
+     6612.9
+    ],
+    [
+     256.6,
+     6612.9
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  {
+   "id": "C1",
+   "basis": "Inference",
+   "note": "inside the wall, near axis x=1277 px",
+   "polygon": [
+    [
+     1223.9,
+     0.0
+    ],
+    [
+     1835.8,
+     0.0
+    ],
+    [
+     1835.8,
+     197.4
+    ],
+    [
+     1223.9,
+     197.4
+    ]
+   ]
+  },
+  {
+   "id": "C2",
+   "basis": "Inference",
+   "note": "on axis x=1594 px, reaches into the loggia corner",
+   "polygon": [
+    [
+     7461.7,
+     0.0
+    ],
+    [
+     8330.3,
+     0.0
+    ],
+    [
+     8330.3,
+     315.8
+    ],
+    [
+     7461.7,
+     315.8
+    ]
+   ]
+  },
+  {
+   "id": "C3",
+   "basis": "Inference",
+   "note": "inside the wall",
+   "polygon": [
+    [
+     1223.9,
+     6612.9
+    ],
+    [
+     1835.8,
+     6612.9
+    ],
+    [
+     1835.8,
+     6790.6
+    ],
+    [
+     1223.9,
+     6790.6
+    ]
+   ]
+  },
+  {
+   "id": "C4",
+   "basis": "Inference",
+   "note": "inside the wall",
+   "polygon": [
+    [
+     7461.7,
+     6632.6
+    ],
+    [
+     8369.8,
+     6632.6
+    ],
+    [
+     8369.8,
+     6790.6
+    ],
+    [
+     7461.7,
+     6790.6
+    ]
+   ]
+  }
+ ],
+ "trace": {
+  "date": "2026-12-07",
+  "method": "Rectangles and L-shapes along inner wall faces read on gridded zooms of the scan (2.5x-8x, 5 px grid; _qa/U05_*). Single-line partitions are traced as 5 px (~100 mm) walls centred on the scan line.",
+  "basis": "Observed (geometry read from scan); column/vent identification, the S/q door leaf and door swings drawn at 90 deg are Inference",
+  "notes": [
+   "S/q door: the scan shows a 37 px gap in the S/q wall (x 1195-1232 px) with no leaf drawn. A leaf opening into the Dəhliz is drawn (Inference, same as the S/q doors of 2S and 3S).",
+   "V1 (corridor side of Saxlanc), V2 (between Saxlanc and Mətbəx) and V3 (under S/q) are white boxes with inner channels: read as ventilation blocks (Inference). V1 counted in Saxlanc, V2 in Mətbəx, V3 in S/q.",
+   "Mətbəx left face: 1300 px beside V2 (y < 1003 px), 1277 px below it; traced as an L-shape. Mətbəx right face: 1526 px at the pier (y < 958 px), 1532 px at the loggia window/door.",
+   "Ümumi otaq top: partition line y=1067 px; along the loggia the wall is thicker (face y=1073 px from x=1526 px).",
+   "Hatched rectangles C1-C4 on the top and bottom wall lines: read as columns (Inference). C2 reaches into the loggia corner.",
+   "The outline (polygons.json) runs on the corridor-side face of the corridor wall (x=1167 px), not on its centre line (~1174 px), and the loggia notch x=1607 px lies inside the parapet (observed 1605-1612 px). Both are kept as given; see the area check.",
+   "Entrance door wall is cut from the outline (x=1167 px) to the Dəhliz face (1182 px); the scan shows the leaf opening into the common corridor.",
+   "Outline fix 2026-12-07 (integration): corridor edge moved from x 1167 to 1172 px (centre of the corridor wall, faces 1167 and 1178 px, Observed) and the loggia notch from x 1607 to 1612 px (outer face of the parapet 1605-1612 px, Observed). polygons.json is unchanged."
+  ]
+ }
+}
