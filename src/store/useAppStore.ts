@@ -148,7 +148,6 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({
       selectedFloorIndex: clamped,
       currentFloorNumber: floor.floorIndex,
-      selectedDesign: floor.defaultDesign,
       selectedFlatLabel: null,
     });
   },
@@ -156,6 +155,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSelectedDesign: (design, flatLabel = null) =>
     set({
       selectedDesign: design,
+      block:flatLabel?.startsWith('B-')?'B':flatLabel?.startsWith('A-')?'A':get().block,
       selectedFlatLabel: flatLabel,
       walkthroughProgress: 0,
       activeStopIndex: 0,
@@ -164,11 +164,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   enterResidence: (floorIndex, mode) => {
     const state = get();
     const idx = floorIndex !== undefined ? floorIndex : state.selectedFloorIndex;
-    const floor = projectConfig.floors[idx];
+    const clamped = Math.max(0, Math.min(projectConfig.floors.length - 1, idx));
+    const floor = projectConfig.floors[clamped];
     set({
-      selectedFloorIndex: idx,
+      selectedFloorIndex: clamped,
       currentFloorNumber: floor.floorIndex,
-      selectedDesign: floorIndex !== undefined ? floor.defaultDesign : state.selectedDesign,
       dollhouseMode: mode ?? state.dollhouseMode,
       hideHeroUI: false,
       stage: 'DOLLHOUSE',
@@ -205,7 +205,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       stage: 'WALKTHROUGH',
       walkthroughPhotoMode: false,
       walkTargetRequest: null,
-      startInLobby,
+      entering:false, startInLobby,
       activePanoramaRoom: panoRoom,
       walkMode: 'FREE',
       activeStopIndex: clamped,
@@ -216,6 +216,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   backToDollhouse: () =>
     set({
+      selectedFloorIndex:get().currentFloorNumber-2,
       stage: 'DOLLHOUSE',
       visualQuality: 'REALTIME_3D',
       dollhouseMode: 'APARTMENT',

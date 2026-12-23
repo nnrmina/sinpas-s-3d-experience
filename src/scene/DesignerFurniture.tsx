@@ -6,13 +6,13 @@ import { ParsedFurniture } from '../utils/planGeometry';
 
 const MODEL_URLS = {
   diningTable: './models/furniture/dining_table/dining_table_1k.gltf',
-  diningChair: './models/furniture/dining_chair_02/dining_chair_02_1k.gltf',
+  diningChair: './models/furniture/dining_chair_02/walk.gltf',
   cabinet: './models/furniture/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf',
   ceilingLamp: './models/furniture/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf',
   sideTable: './models/furniture/side_table_01/side_table_01_1k.gltf',
-  vase: './models/furniture/ceramic_vase_01/ceramic_vase_01_1k.gltf',
-  plant1: './models/furniture/potted_plant_01/potted_plant_01_1k.gltf',
-  plant2: './models/furniture/potted_plant_02/potted_plant_02_1k.gltf',
+  vase: './models/furniture/ceramic_vase_01/walk.gltf',
+  plant1: './models/furniture/potted_plant_01/walk.gltf',
+  plant2: './models/furniture/potted_plant_02/walk.gltf',
 } as const;
 
 // Preload all real CC0 furniture models for instant switching
@@ -559,13 +559,13 @@ function FlowerHead({material}:{material:THREE.Material}) {
       obj.position.set(radius*Math.cos(theta),y,radius*Math.sin(theta)).multiplyScalar(.048+.004*Math.sin(9*i));
       obj.lookAt(0,0,0);
       obj.rotateZ(theta);
-      obj.scale.set(.014,.011,.009);
+      obj.scale.set(1,11/14,9/14);
       obj.updateMatrix();
       ref.current!.setMatrixAt(i,obj.matrix);
     }
     ref.current!.instanceMatrix.needsUpdate=true;
   },[]);
-  return <instancedMesh ref={ref} args={[undefined,material,72]} castShadow receiveShadow>
-    <dodecahedronGeometry args={[1,0]} />
+  return <instancedMesh ref={ref} material={material} args={[undefined,undefined,72]} castShadow receiveShadow>
+    <dodecahedronGeometry args={[.014,0]} />
   </instancedMesh>;
 }

@@ -5,6 +5,7 @@ import { useAppStore } from '../store/useAppStore';
 const DESIGN_CODES: ApartmentTypeCode[] = ['3S', '2S', '1S59', '1S58', '1K'];
 
 export function DollhouseOverlay() {
+  const block=useAppStore(s=>s.block);
   const stage = useAppStore((s) => s.stage);
   const visualQuality = useAppStore((s) => s.visualQuality);
   const dollhouseMode = useAppStore((s) => s.dollhouseMode);
@@ -44,7 +45,7 @@ export function DollhouseOverlay() {
                 d="M4 52 L122 5 L122 59 L46 90 L122 112 L122 166 L4 213 L4 159 L78 129 L14 119 Q3 116 4 103 Z"
               />
             </svg>
-            <span className="font-brand text-xs font-semibold tracking-[0.22em] uppercase text-[#1a1a1a]">
+            <span className="font-brand text-xs font-semibold tracking-[0.09em] uppercase text-[#1a1a1a]">
               {projectConfig.brandName}
             </span>
           </div>
@@ -52,17 +53,12 @@ export function DollhouseOverlay() {
 
         {/* Top-Center: Full Floor vs Single Apartment + Photoreal / 3D Switch */}
         <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-white/85 border border-black/10 p-1 shadow-sm backdrop-blur-md">
-          <button
-            onClick={() => setDollhouseMode('FLOOR')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-              dollhouseMode === 'FLOOR'
-                ? 'bg-[#1F1F22] text-white shadow-sm'
-                : 'text-[#4A4A4F] hover:text-[#1a1a1a] hover:bg-black/5'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5 text-[#D4A95E]" />
-            Bütün Mərtəbə (Lift & Pilləkən)
-          </button>
+          {(['A','B'] as const).map(b=><button key={b}
+            onClick={()=>{if(block!==b)useAppStore.setState({block:b,selectedFlatLabel:null});setDollhouseMode('FLOOR')}}
+            className={`rounded-full px-3 py-2 text-xs flex gap-1 ${dollhouseMode==='FLOOR'&&block===b?'bg-black text-white':''}`}>
+            <Layers size={14}/>{b} blok
+          </button>)}
+          <button className="text-xs px-2" onClick={()=>startWalkthrough(0,true)}>Dəhliz</button>
           <button
             onClick={() => setDollhouseMode('APARTMENT')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
@@ -93,7 +89,7 @@ export function DollhouseOverlay() {
               <button
                 key={code}
                 onClick={() => setSelectedDesign(code)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full text-[12px] font-medium transition-all cursor-pointer ${
                   selectedDesign === code
                     ? 'bg-[#1F1F22] text-white shadow-sm'
                     : 'text-[#4A4A4F] hover:text-[#1a1a1a] hover:bg-black/5'
@@ -104,8 +100,8 @@ export function DollhouseOverlay() {
             ))}
           </div>
         ) : (
-          <div className="hidden lg:block text-[11px] font-medium text-[#4A4A4F] bg-white/75 px-3.5 py-1.5 rounded-full border border-black/10">
-            A Blok + B Blok · 14 Mənzil · 4 Lift · 2 Pilləkən
+          <div className="hidden lg:block text-[12px] font-medium text-[#4A4A4F] bg-white/75 px-3.5 py-1.5 rounded-full border border-black/10">
+            {block} blok · 7 mənzil · 2 lift · 1 pilləkən
           </div>
         )}
       </header>
@@ -113,12 +109,12 @@ export function DollhouseOverlay() {
       {/* BOTTOM-CENTER: Minimal Studio Toolbar */}
       <footer className="flex flex-col items-center gap-2.5">
         <div className="text-center">
-          <div className="text-[10px] uppercase tracking-[0.26em] text-[#6a665f]">
+          <div className="text-[11px] uppercase tracking-[0.1em] text-[#6a665f]">
             {dollhouseMode === 'FLOOR'
-              ? `Mərtəbə ${activeFloor.floorNumber} · A & B Blok · 930,94 m²`
+              ? `Mərtəbə ${activeFloor.floorNumber} · ${block} blok · 7 mənzil`
               : `${selectedFlatLabel ? `Mənzil ${selectedFlatLabel} · ` : ''}${activeApt.nameAz} · ${activeApt.totalArea}`}
           </div>
-          <h2 className="font-display text-3xl md:text-4xl font-normal tracking-tight text-[#1a1a1a] mt-0.5">
+          <h2 className="font-display text-2xl md:text-3xl font-medium tracking-tight text-[#1a1a1a] mt-0.5">
             {dollhouseMode === 'FLOOR'
               ? `Mərtəbə ${activeFloor.floorNumber} Planı`
               : `Mərtəbə ${activeFloor.floorNumber}`}
@@ -153,11 +149,9 @@ export function DollhouseOverlay() {
           </button>
         </div>
 
-        <p className="text-[10px] tracking-wider text-[#6a665f]">
-          {dollhouseMode === 'FLOOR'
-            ? '360° fırladın · Lift və pilləkənlərə yaxınlaşın · İstənilən mənzilə klikləyin · Vizualizasiya'
-            : 'Mausla sürüşdürün və yaxınlaşdırın · Otaq nöqtəsinə klikləyib daxil olun · Vizualizasiya'}
-        </p>
+        {dollhouseMode === 'FLOOR' && <p className="text-[11px] tracking-wider text-[#6a665f]">
+360° fırladın · Lift və pilləkənlərə yaxınlaşın · İstənilən mənzilə klikləyin · Vizualizasiya
+        </p>}
       </footer>
     </div>
   );

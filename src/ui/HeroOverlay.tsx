@@ -27,12 +27,11 @@ const PRESET_BUTTONS: { id: ExteriorPreset; label: string; icon: React.ReactNode
 
 export function HeroOverlay() {
   const stage = useAppStore((s) => s.stage);
-  const visualQuality = useAppStore((s) => s.visualQuality);
+  const block=useAppStore(s=>s.block);
   const selectedFloorIndex = useAppStore((s) => s.selectedFloorIndex);
   const selectedDesign = useAppStore((s) => s.selectedDesign);
   const exteriorPreset = useAppStore((s) => s.exteriorPreset);
   const hideHeroUI = useAppStore((s) => s.hideHeroUI);
-  const setVisualQuality = useAppStore((s) => s.setVisualQuality);
   const selectFloor = useAppStore((s) => s.selectFloor);
   const setSelectedDesign = useAppStore((s) => s.setSelectedDesign);
   const setExteriorPreset = useAppStore((s) => s.setExteriorPreset);
@@ -66,7 +65,7 @@ export function HeroOverlay() {
       {isZooming && (
         <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center">
           <div className="flex flex-col items-center rounded-3xl bg-black/55 backdrop-blur-xl px-10 py-6 border border-white/15">
-            <span className="text-[11px] uppercase tracking-[0.35em] text-[#f5b971] mb-1">
+            <span className="text-[12px] uppercase tracking-[0.14em] text-[#f5b971] mb-1">
               Mərtəbəyə Giriş
             </span>
             <span className="font-display text-8xl font-light text-white tracking-tight">
@@ -95,17 +94,17 @@ export function HeroOverlay() {
               />
             </svg>
             <div className="flex flex-col">
-              <span className="font-brand text-xs font-semibold tracking-[0.25em] text-white uppercase">
+              <span className="font-brand text-xs font-semibold tracking-[0.1em] text-white uppercase">
                 {projectConfig.brandName}
               </span>
-              <span className="text-[8px] tracking-[0.25em] text-white/65 uppercase">
+              <span className="text-[10px] tracking-[0.1em] text-white/65 uppercase">
                 {projectConfig.brandSubtitle}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <nav className="hidden md:flex items-center gap-6 rounded-full bg-black/45 backdrop-blur-xl border border-white/15 px-6 py-2.5 text-[10px] font-medium tracking-[0.22em] text-white/85 uppercase">
+            <nav className="hidden md:flex items-center gap-6 rounded-full bg-black/45 backdrop-blur-xl border border-white/15 px-6 py-2.5 text-[11px] font-medium tracking-[0.09em] text-white/85 uppercase">
               <button
                 onClick={() => enterResidence(undefined, 'FLOOR')}
                 className="hover:text-[#f5b971] transition-colors cursor-pointer"
@@ -132,34 +131,10 @@ export function HeroOverlay() {
               </button>
             </nav>
 
-            {/* Visual Quality Switch: Canlı Foto-Real vs 360° 3D Model */}
-            <div className="flex items-center rounded-full bg-black/55 backdrop-blur-xl border border-white/20 p-1">
-              <button
-                onClick={() => setVisualQuality('PHOTOREAL')}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-wider uppercase transition-all cursor-pointer ${
-                  visualQuality === 'PHOTOREAL'
-                    ? 'bg-[#D4A95E] text-[#161618]'
-                    : 'text-white/75 hover:text-white'
-                }`}
-              >
-                Canlı Vizual
-              </button>
-              <button
-                onClick={() => setVisualQuality('REALTIME_3D')}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-wider uppercase transition-all cursor-pointer ${
-                  visualQuality === 'REALTIME_3D'
-                    ? 'bg-[#D4A95E] text-[#161618]'
-                    : 'text-white/75 hover:text-white'
-                }`}
-              >
-                3D Model
-              </button>
-            </div>
-
             {/* Free 360° Explore Toggle (hides panels so you can orbit freely) */}
             <button
               onClick={toggleHideHeroUI}
-              className="inline-flex items-center gap-1.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-xl border border-white/20 px-4 py-2.5 text-[10px] font-medium tracking-[0.16em] uppercase text-white transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-xl border border-white/20 px-4 py-2.5 text-[11px] font-medium tracking-[0.06em] uppercase text-white transition-all cursor-pointer"
               title={hideHeroUI ? 'Show Panels' : 'Hide Panels for Full 360° View'}
             >
               {hideHeroUI ? <Eye className="w-3.5 h-3.5 text-[#f5b971]" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -173,33 +148,29 @@ export function HeroOverlay() {
           <main className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 my-auto py-2">
             {/* LEFT COLUMN */}
             <div className="pointer-events-auto max-w-md rounded-2xl bg-black/45 backdrop-blur-xl border border-white/15 p-6 shadow-2xl">
-              <p className="mb-3 inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.28em] text-[#f5b971] uppercase">
-                <span className="h-[1px] w-5 bg-[#f5b971]" />
-                {projectConfig.location}
-              </p>
-              <h1 className="text-4xl md:text-5xl font-light tracking-tight leading-[0.98] text-white uppercase">
+              <h1 className="font-display text-3xl md:text-[42px] font-medium tracking-tight leading-[1.1] text-white">
                 {projectConfig.heroHeadline.map((line, i) => (
                   <span key={i} className="block">
                     {line}
                   </span>
                 ))}
               </h1>
-              <p className="mt-3.5 text-xs text-white/80 leading-relaxed font-light">
+              <p className="mt-4 text-[14px] text-white/95 leading-relaxed font-normal">
                 {projectConfig.heroSubtitle}
               </p>
 
               {/* Action Buttons */}
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <div className="mt-5 flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => enterResidence(undefined, 'FLOOR')}
-                  className="inline-flex items-center gap-2 bg-white text-[#161618] px-4 py-2.5 text-[10px] font-semibold tracking-[0.18em] uppercase rounded-md hover:bg-[#F0E1C7] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 border border-transparent bg-white text-[#161618] px-3 py-2.5 text-[11px] font-semibold tracking-wide uppercase rounded-md hover:bg-[#F0E1C7] transition-colors cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
                   MƏRTƏBƏ VƏ LİFTLƏR
                 </button>
                 <button
                   onClick={() => setBookingOpen(true)}
-                  className="inline-flex items-center gap-2 border border-white/30 bg-white/10 text-white px-4 py-2.5 text-[10px] font-medium tracking-[0.18em] uppercase rounded-md hover:bg-white/20 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 border border-white/30 bg-white/10 text-white px-3 py-2.5 text-[11px] font-medium tracking-wide uppercase rounded-md hover:bg-white/20 transition-colors cursor-pointer"
                 >
                   BAXIŞA YAZIL
                 </button>
@@ -212,7 +183,7 @@ export function HeroOverlay() {
                     <div className="text-base md:text-lg font-semibold tracking-tight text-white">
                       {m.value}
                     </div>
-                    <div className="text-[8px] tracking-[0.18em] uppercase text-white/60 mt-0.5">
+                    <div className="text-[10px] tracking-[0.07em] uppercase text-white/80 mt-0.5">
                       {m.label}
                     </div>
                   </div>
@@ -225,16 +196,18 @@ export function HeroOverlay() {
               onWheel={handleCardWheel}
               className="pointer-events-auto bg-black/55 backdrop-blur-xl border border-white/15 rounded-2xl p-5 w-full sm:w-80 shadow-2xl"
             >
-              <div className="flex items-center justify-between text-[10px] tracking-[0.24em] uppercase text-white/60 mb-2.5">
+              <div className="flex items-center justify-between text-[11px] tracking-[0.1em] uppercase text-white/80 mb-2.5">
                 <span>Mərtəbə Seçimi</span>
-                <span className="text-[#f5b971]">{activeFloor.block} Blok</span>
+                <div className="flex gap-1">{(['A','B'] as const).map(b=><button key={b}
+                  onClick={()=>useAppStore.setState({block:b,selectedFlatLabel:null})}
+                  className={`rounded-full px-2 py-1 ${block===b?'bg-white text-black':'text-white'}`}>{b} blok</button>)}</div>
               </div>
 
               {/* Large Floor Numeral + All 14 Residential Floors (02–15) Selector Grid */}
               <div className="border-b border-white/10 pb-3.5 mb-3.5">
                 <div className="flex items-center justify-between mb-2.5">
                   <div>
-                    <div className="text-[10px] uppercase tracking-[0.22em] text-white/50 mb-0.5">
+                    <div className="text-[11px] uppercase tracking-[0.09em] text-white/75 mb-0.5">
                       Mərtəbə (02 – 15)
                     </div>
                     <div className="font-display text-5xl font-light leading-none text-white tracking-tight">
@@ -267,8 +240,8 @@ export function HeroOverlay() {
                   {projectConfig.floors.map((fl, idx) => (
                     <button
                       key={fl.floorNumber}
-                      onClick={() => enterResidence(idx, 'APARTMENT')}
-                      className={`py-1 rounded text-[10px] font-semibold tracking-wider transition-all cursor-pointer ${
+                      onClick={() => enterResidence(idx,'APARTMENT')}
+                      className={`py-1 rounded text-[11px] font-semibold tracking-wider transition-all cursor-pointer ${
                         idx === selectedFloorIndex
                           ? 'bg-[#f5b971] text-[#161618] shadow-sm'
                           : 'bg-white/5 text-white/65 hover:text-white hover:bg-white/15'
@@ -282,7 +255,7 @@ export function HeroOverlay() {
 
               {/* Real Sinpaş S Apartment Type Selector Pills */}
               <div className="mb-3.5">
-                <div className="text-[10px] uppercase tracking-[0.2em] text-white/50 mb-1.5">
+                <div className="text-[11px] uppercase tracking-[0.2em] text-white/75 mb-1.5">
                   Mənzil Tipi
                 </div>
                 <div className="flex gap-1.5">
@@ -290,7 +263,7 @@ export function HeroOverlay() {
                     <button
                       key={code}
                       onClick={() => setSelectedDesign(code)}
-                      className={`flex-1 py-1.5 rounded text-[10px] font-medium tracking-wider transition-all cursor-pointer ${
+                      className={`flex-1 py-1.5 rounded text-[11px] font-medium tracking-wider transition-all cursor-pointer ${
                         selectedDesign === code
                           ? 'bg-white text-[#161618]'
                           : 'bg-white/10 text-white/75 hover:bg-white/20'
@@ -305,11 +278,11 @@ export function HeroOverlay() {
               {/* Unit Specs Grid */}
               <div className="grid grid-cols-2 gap-y-2 gap-x-3 text-xs mb-4">
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-white/50">Ümumi Sahə</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/75">Ümumi Sahə</div>
                   <div className="text-white font-medium">{activeApt.totalArea}</div>
                 </div>
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-white/50">Plan</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/75">Plan</div>
                   <div className="text-white font-medium">{activeApt.nameAz}</div>
                 </div>
               </div>
@@ -318,14 +291,14 @@ export function HeroOverlay() {
               <div className="space-y-2">
                 <button
                   onClick={() => enterResidence(undefined, 'APARTMENT')}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#D4A95E] hover:bg-[#e4bc74] text-[#161618] py-2.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#D4A95E] hover:bg-[#e4bc74] text-[#161618] py-2.5 text-[12px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer"
                 >
                   MƏNZİL DİZAYNINA BAX ({activeApt.code})
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => enterResidence(undefined, 'FLOOR')}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white py-2 text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white py-2 text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
                   MƏRTƏBƏ PLANI (LİFT & PİLLƏKƏN)
@@ -336,18 +309,14 @@ export function HeroOverlay() {
         )}
 
         {/* BOTTOM BAR: 360° EXTERIOR CAMERA PRESETS & INTERACTION HINT */}
-        <footer className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="hidden sm:block text-[10px] tracking-[0.16em] text-white/90 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
-            Sol klik: 360° fırlat · Siçan çarxı: Yaxınlaşdır / Uzaqlaşdır · Sağ klik: Sürüşdür
-          </div>
-
+        <footer className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] items-center gap-3">
           {/* Camera View Preset Dock */}
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-xl border border-white/15 p-1 shadow-xl">
+          <div className="sm:col-start-2 pointer-events-auto flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-xl border border-white/15 p-1 shadow-xl">
             {PRESET_BUTTONS.map((btn) => (
               <button
                 key={btn.id}
                 onClick={() => setExteriorPreset(btn.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
                   exteriorPreset === btn.id
                     ? 'bg-[#D4A95E] text-[#161618]'
                     : 'text-white/80 hover:text-white hover:bg-white/10'
@@ -358,10 +327,6 @@ export function HeroOverlay() {
               </button>
             ))}
           </div>
-
-          <p className="text-[10px] tracking-[0.16em] text-white/80 bg-black/35 backdrop-blur-md px-3 py-1 rounded-full uppercase">
-            Vizualizasiya
-          </p>
         </footer>
       </div>
 
@@ -374,17 +339,17 @@ export function HeroOverlay() {
                 setBookingOpen(false);
                 setSubmitted(false);
               }}
-              className="absolute top-5 right-5 text-white/50 hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 text-white/75 hover:text-white cursor-pointer"
               aria-label="Pəncərəni bağla"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <p className="text-[10px] tracking-[0.28em] uppercase text-[#D4A95E] mb-1">
+            <p className="text-[11px] tracking-[0.11em] uppercase text-[#D4A95E] mb-1">
               {projectConfig.brandName} · Fərdi təqdimat
             </p>
             <h2 className="font-display text-3xl font-light mb-2">Baxışa yazıl</h2>
-            <p className="text-xs text-white/60 mb-6">
+            <p className="text-xs text-white/80 mb-6">
               Mərtəbə {activeFloor.floorNumber} · {activeApt.nameAz} ({activeApt.totalArea}) üçün təqdimat.
             </p>
 
@@ -392,7 +357,7 @@ export function HeroOverlay() {
               <div className="flex flex-col items-center py-6 text-center">
                 <CheckCircle2 className="w-10 h-10 text-[#D4A95E] mb-3" />
                 <p className="text-sm font-medium text-white">Müraciətiniz Qəbul Olundu</p>
-                <p className="text-xs text-white/60 mt-1">
+                <p className="text-xs text-white/80 mt-1">
                   Satış məsləhətçimiz qısa zamanda sizinlə əlaqə saxlayacaq.
                 </p>
               </div>

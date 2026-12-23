@@ -5,39 +5,10 @@ import { Html } from '@react-three/drei';
 import { EntranceMeta } from '../utils/planGeometry';
 import { useAppStore } from '../store/useAppStore';
 
-/**
- * Computes world coordinates of key Lobby landmarks (Elevator cabin, Staircase start, Corridor center)
- * from the apartment's EntranceMeta so CameraRig & UI can seamlessly walk to them.
- */
-export function getLobbyLandmarks(entrance: EntranceMeta) {
-  const localToWorld = (lx: number, lz: number): [number, number] => {
-    const c = Math.cos(entrance.lobbyRotY);
-    const s = Math.sin(entrance.lobbyRotY);
-    return [entrance.cx + lx * c + lz * s, entrance.cz - lx * s + lz * c];
-  };
+import {useHall} from './useHall';
+import {HallDoor} from './Doors';
+import {getRealPBRAssets} from '../utils/pbrAssets';
 
-  return {
-    corridorEntry: localToWorld(0, 1.35), // Just outside apartment front door
-    insideHall: localToWorld(0, -1.25), // Just inside apartment front door
-    lobbyCenter: localToWorld(0, 3.0), // Center of elevator lobby
-    elevatorFront: localToWorld(-1.9, 3.0), // In front of elevator doors
-    elevatorCabin: localToWorld(-1.9, 4.75), // Inside the elevator cabin!
-    stairsBottom: localToWorld(2.1, 2.3), // Foot of the stairs
-    stairsMid: localToWorld(2.1, 4.9), // Top of ascending flight
-    stairsLocalBox: { minX: 1.15, maxX: 3.15, minZ: 1.9, maxZ: 5.5 },
-  };
-}
-
-/**
- * Connected Elevator Lobby, Working Sliding-Door Elevator Cabin, Walkable 3D Staircase,
- * and Animated Swinging Walnut Entrance Door right outside the apartment!
- *
- * Local coordinate frame (placed at [entrance.cx, 0, entrance.cz], rotated by entrance.lobbyRotY):
- * - z = 0: Apartment entrance doorway (z < 0 is inside apartment, z > 0 is common lobby)
- * - z = 0..4.2, x = -3.8..+3.8: Stone-paved elevator & staircase lobby
- * - x = -1.9, z = 4.2..5.9: Walkable Elevator Cabin (sliding brushed-steel doors at z = 4.2)
- * - x = +1.3..+3.1, z = 2.0..5.6: Walkable 3D Staircase going up (+1 floor) & down (-1 floor)
- */
 export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
   const currentFloorNumber = useAppStore((s) => s.currentFloorNumber);
   const frontDoorOpen = useAppStore((s) => s.frontDoorOpen);
@@ -51,15 +22,34 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
   const leftLiftDoorRef = useRef<THREE.Mesh>(null);
   const rightLiftDoorRef = useRef<THREE.Mesh>(null);
 
-  const landmarks = useMemo(() => getLobbyLandmarks(entrance), [entrance]);
+  const landmarks=useHall();
+  const [ox,oz]=landmarks.world(0,0);
+  const core=landmarks.core;
+  const nearLift=useAppStore(s=>Math.hypot(s.cameraTelemetry.x-landmarks.elevatorFront[0],s.cameraTelemetry.z-landmarks.elevatorFront[1])<2.9);
+  const nearStairs=useAppStore(s=>Math.hypot(s.cameraTelemetry.x-landmarks.stairsBottom[0],s.cameraTelemetry.z-landmarks.stairsBottom[1])<3.4);
+  const wallSections=useMemo(()=>{
+    const result:{x:number,z:number,w:number,d:number}[]=[];
+    for(const sign of [-1,1]){
+      const cuts=landmarks.flats.filter(u=>Math.abs(u.z)>1&&Math.sign(u.z)===sign).map(u=>[u.x-.52,u.x+.52]);
+      if(sign<0)cuts.push([core-3.3,core+3.3]);
+      let left=-6.8;
+      for(const [lo,hi] of [...cuts.sort((a,b)=>a[0]-b[0]),[6.8,6.8]]){
+        if(lo>left)result.push({x:(lo+left)/2,z:sign*1.32,w:lo-left,d:.1});
+        left=hi;
+      }
+      for(const [z,d] of [[0,.3],[-1.255,.13],[1.255,.13]])result.push({x:sign*6.8,z,w:.1,d});
+    }
+    return result;
+  },[landmarks,core]);
 
   const mats = useMemo(() => {
+    const pbr=getRealPBRAssets();
     return {
-      stoneFloor: new THREE.MeshStandardMaterial({ color: '#EAE5DC', roughness: 0.42 }),
-      wall: new THREE.MeshStandardMaterial({ color: '#E8E3DA', roughness: 0.8 }),
+      stoneFloor: new THREE.MeshStandardMaterial({ map:pbr.marble.map,color:'#e0cfbb',roughness:.54 }),
+      wall: new THREE.MeshStandardMaterial({ map:pbr.wallpaper,color:'#eee6da',roughness:.85 }),
       accentWall: new THREE.MeshStandardMaterial({ color: '#3D3B38', roughness: 0.65 }),
       ceiling: new THREE.MeshStandardMaterial({ color: '#F5F2EC', roughness: 0.88, side: THREE.DoubleSide }),
-      walnutDoor: new THREE.MeshStandardMaterial({ color: '#5A3D2B', roughness: 0.42 }),
+      walnutDoor: new THREE.MeshStandardMaterial({ map:pbr.walnut.map,normalMap:pbr.walnut.normalMap,color:'#a28164',roughness:.45 }),
       brassHandle: new THREE.MeshStandardMaterial({ color: '#D4A95E', roughness: 0.25, metalness: 0.85 }),
       steelDoor: new THREE.MeshStandardMaterial({ color: '#C2C7CE', roughness: 0.24, metalness: 0.82 }),
       liftCabinWall: new THREE.MeshStandardMaterial({ color: '#6E513B', roughness: 0.48 }),
@@ -74,7 +64,7 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
   // Animate swinging apartment entrance door & sliding elevator doors smoothly every frame
   useFrame((_, delta) => {
     if (doorPivotRef.current) {
-      const targetAngle = frontDoorOpen ? Math.PI * 0.56 : 0;
+      const targetAngle = frontDoorOpen ? Math.PI * 0.5 : 0;
       doorPivotRef.current.rotation.y = THREE.MathUtils.lerp(
         doorPivotRef.current.rotation.y,
         targetAngle,
@@ -101,14 +91,13 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
   const doorW = Math.max(entrance.sx, entrance.sz, 0.95);
   const stepCount = 12;
 
-  return (
+  return (<>
     <group position={[entrance.cx, 0, entrance.cz]} rotation={[0, entrance.lobbyRotY, 0]}>
       {/* ANIMATED SWINGING APARTMENT ENTRANCE DOOR (Opens into lobby/corridor) */}
       <group position={[-doorW / 2, 0, 0]} ref={doorPivotRef}>
         <mesh
           position={[doorW / 2, 1.05, 0]}
           material={mats.walnutDoor}
-          castShadow
           onClick={(e) => {
             e.stopPropagation();
             setFrontDoorOpen(!frontDoorOpen);
@@ -125,36 +114,31 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
         </mesh>
       </group>
 
-      {/* COMMON CORRIDOR & ELEVATOR LOBBY FLOOR (click floor to walk!) */}
-      <mesh
-        position={[0, 0.002, 2.2]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={mats.stoneFloor}
-        receiveShadow
-        onClick={(e) => {
-          e.stopPropagation();
-          if (e.delta <= 4) requestWalkTo(e.point.x, e.point.z);
-        }}
-      >
-        <planeGeometry args={[7.6, 4.4]} />
-      </mesh>
-
-      {/* LOBBY CEILING (3.30m) + WARM ARCHITECTURAL CEILING LIGHTS */}
-      <mesh position={[0, 3.3, 2.2]} rotation={[Math.PI / 2, 0, 0]} material={mats.ceiling}>
-        <planeGeometry args={[7.6, 4.4]} />
-      </mesh>
-      <pointLight position={[0, 2.95, 2.1]} intensity={2.2} distance={10} decay={2} color="#FFF3DF" />
-      <pointLight position={[-1.9, 2.7, 5.0]} intensity={1.8} distance={5} decay={2} color="#FFE9C7" />
-
-      {/* LOBBY ENCLOSURE WALLS */}
-      {/* Left Wall */}
-      <mesh position={[-3.8, 1.65, 2.2]} material={mats.wall} receiveShadow>
-        <boxGeometry args={[0.18, 3.3, 4.5]} />
-      </mesh>
-      {/* Right Wall (encloses staircase side) */}
-      <mesh position={[3.6, 1.65, 3.1]} material={mats.wall} receiveShadow>
-        <boxGeometry args={[0.18, 3.3, 6.2]} />
-      </mesh>
+    </group>
+    <group position={[ox,0,oz]} rotation={[0,landmarks.yaw,0]}>
+      <mesh position={[0,-.05,0]} material={mats.stoneFloor} receiveShadow onClick={e=>{
+        e.stopPropagation();if(e.delta<5)requestWalkTo(e.point.x,e.point.z);
+      }}><boxGeometry args={[13.7,.1,2.7]}/></mesh>
+      <mesh position={[0,2.94,0]} material={mats.ceiling}><boxGeometry args={[13.7,.1,2.7]}/></mesh>
+      {[-6,-4,-2,0,2,4,6].map(x=><mesh key={x} position={[x,2.88,0]}>
+        <boxGeometry args={[.065,.02,1.6]}/><meshBasicMaterial color="#fff1cf"/>
+      </mesh>)}
+      {[-4,0,4].map(x=><pointLight key={x} position={[x,2.18,0]} intensity={2.2} distance={6} color="#ffe3bf"/>)}
+      {wallSections.map(({x,z,w,d},i)=><group key={i} position={[x,0,z]}>
+        <mesh position={[0,1.45,0]} material={mats.wall}><boxGeometry args={[w,2.9,d]}/></mesh>
+        <mesh position={[0,.064,0]} material={mats.accentWall}><boxGeometry args={[w+.018,.128,d+.018]}/></mesh>
+      </group>)}
+      {landmarks.flats.map(u=><group key={u.id}>
+        <mesh position={[u.x,2.5,u.z]} rotation={[0,u.yaw,0]} material={mats.wall}><boxGeometry args={[1.04,.8,.1]}/></mesh>
+        <HallDoor unit={u} active={u===landmarks.active} mat={mats.walnutDoor}/>
+      </group>)}
+      <group position={[core,0,.58]} rotation={[0,Math.PI,0]}>
+      <mesh position={[0,-.05,3.08]} material={mats.stoneFloor} onClick={e=>{if(e.delta<5)requestWalkTo(e.point.x,e.point.z)}}><boxGeometry args={[6.6,.1,2.36]}/></mesh>
+      <mesh position={[0,3.83,4]} material={mats.ceiling}><boxGeometry args={[6.8,.12,4.6]}/></mesh>
+      {[-1,1].map(i=><mesh key={i} position={[i*3.33,1.9,4]} material={mats.wall}><boxGeometry args={[.12,3.8,4.4]}/></mesh>)}
+      <mesh position={[0,1.9,6.2]} material={mats.wall}><boxGeometry args={[6.8,3.8,.12]}/></mesh>
+      <mesh position={[0,3.35,1.9]} material={mats.wall}><boxGeometry args={[6.8,.94,.12]}/></mesh>
+      <pointLight position={[0,2.95,3]} intensity={5} distance={8} color="#FFF3DF"/>
       {/* Back Wall beside elevator */}
       <mesh position={[-3.2, 1.65, 4.3]} material={mats.accentWall}>
         <boxGeometry args={[1.35, 3.3, 0.18]} />
@@ -211,7 +195,7 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
         </mesh>
 
         {/* Floating Interactive Elevator Indicator & Ride Button */}
-        <Html position={[0, 2.38, -0.96]} center distanceFactor={8}>
+        {nearLift && <Html position={[0, 2.38, -0.96]} center distanceFactor={8}>
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -223,7 +207,7 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
             <span className="inline-block w-2 h-2 rounded-full bg-[#D4A95E] animate-pulse" />
             LİFT · {String(currentFloorNumber).padStart(2, '0')} · Mərtəbə seç
           </button>
-        </Html>
+        </Html>}
       </group>
 
       {/* WALKABLE 3D STAIRCASE (Pilləkən — x = +1.3..+3.1, z = 1.9..5.5) */}
@@ -268,7 +252,7 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
         </mesh>
 
         {/* Interactive Stair Buttons: Climb Up (+1) / Go Down (-1) */}
-        <Html position={[0, 2.55, 2.8]} center distanceFactor={9}>
+        {nearStairs && <Html position={[0, 2.55, 2.8]} center distanceFactor={9}>
           <div className="flex items-center gap-1.5 whitespace-nowrap">
             <button
               onClick={(e) => {
@@ -291,8 +275,9 @@ export function LobbyAndStairs({ entrance }: { entrance: EntranceMeta }) {
               ↓ En ({Math.max(2, currentFloorNumber - 1)})
             </button>
           </div>
-        </Html>
+        </Html>}
       </group>
-    </group>
+      </group>
+    </group></>
   );
 }

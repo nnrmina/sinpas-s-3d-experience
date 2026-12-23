@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -641,30 +641,8 @@ function ProceduralSinpasComplex() {
 }
 
 export function BuildingExterior() {
-  const [hasExternalModel, setHasExternalModel] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetch(projectConfig.exteriorModelUrl, { method: 'HEAD' })
-      .then((res) => {
-        const contentType = res.headers.get('content-type') || '';
-        if (active && res.ok && !contentType.includes('text/html')) {
-          setHasExternalModel(true);
-        }
-      })
-      .catch(() => {
-        if (active) setHasExternalModel(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (hasExternalModel) {
-    return <ExternalBuildingGLB url={projectConfig.exteriorModelUrl} />;
-  }
   if (projectConfig.exteriorFallback) {
     return <ProceduralSinpasComplex />;
   }
-  return null;
+  return <ExternalBuildingGLB url={projectConfig.exteriorModelUrl} />;
 }

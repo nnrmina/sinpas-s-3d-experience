@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
-        display: ['"Cormorant Garamond"', '"Montserrat"', 'Georgia', 'serif'],
-        brand: ['"Montserrat"', '"Inter"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Lora"', 'Georgia', 'serif'],
+        brand: ['"Inter"', 'system-ui', 'sans-serif'],
       },
       colors: {
         graphite: {

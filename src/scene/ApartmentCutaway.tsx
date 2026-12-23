@@ -1,6 +1,7 @@
+import {SwingDoor} from './Doors';
 import { useFrame } from '@react-three/fiber';
 import { Drapes } from './SoftFurnishings';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { Html, useGLTF } from '@react-three/drei';
 import { projectConfig } from '../config/projectConfig';
@@ -819,6 +820,7 @@ function ProceduralSinpasApartment() {
             <group key={`dr-${i}`}>
               {w.doorKind==='interior' && isWalkthrough && (
                 <group position={[w.cx,0,w.cz]} rotation={[0,w.sx>w.sz?0:Math.PI/2,0]}>
+                  <SwingDoor width={Math.max(w.sx,w.sz)-.068} material={mats.honeyOak}/>
                   {[-1,1].map(sign=><mesh key={sign} material={mats.honeyOak} position={[sign*(Math.max(w.sx,w.sz)/2-.014),doorH/2,0]}>
                     <boxGeometry args={[.041,doorH,Math.min(w.sx,w.sz)+.045]} />
                   </mesh>)}
@@ -894,26 +896,13 @@ function ProceduralSinpasApartment() {
                 <cylinderGeometry args={[0.055, 0.055, 0.02, 16]} />
                 <meshStandardMaterial color="#FFF6E5" emissive="#FFDFA8" emissiveIntensity={1.7} toneMapped={false} />
               </mesh>
-              <pointLight position={[0, -0.42, 0]} intensity={.84} distance={6.2} decay={2} color="#FFE7C4" />
+              <pointLight position={[0, -0.42, 0]} intensity={r.floorKind==='oak'?1.55:1.15} distance={7} decay={2} color="#FFE7C4" />
             </group>
           );
         })}
 
       {/* Connected Elevator Lobby, Working Elevator, Walkable Staircase & Swinging Front Door in Walkthrough */}
       {isWalkthrough && <LobbyAndStairs entrance={apartment.entrance} />}
-
-      {/* Warm Interior Ceiling Lights in Walkthrough Mode */}
-      {isWalkthrough &&
-        apartment.rooms.slice(0, 4).map((r) => (
-          <pointLight
-            key={`light-${r.id}`}
-            position={[r.center[0], 2.95, r.center[1]]}
-            intensity={.65}
-            distance={7.5}
-            decay={2}
-            color="#FFF2DE"
-          />
-        ))}
 
       {/* Interactive Pulsing Room Hotspots in Dollhouse Mode */}
       {stage === 'DOLLHOUSE' &&
@@ -953,31 +942,9 @@ function ProceduralSinpasApartment() {
 export function ApartmentCutaway() {
   const selectedFloorIndex = useAppStore((s) => s.selectedFloorIndex);
   const floor = projectConfig.floors[selectedFloorIndex];
-  const [hasExternalModel, setHasExternalModel] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    setHasExternalModel(false);
-    fetch(floor.modelUrl, { method: 'HEAD' })
-      .then((res) => {
-        const contentType = res.headers.get('content-type') || '';
-        if (active && res.ok && !contentType.includes('text/html')) {
-          setHasExternalModel(true);
-        }
-      })
-      .catch(() => {
-        if (active) setHasExternalModel(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [floor.modelUrl]);
-
-  if (hasExternalModel) {
-    return <ExternalApartmentGLB url={floor.modelUrl} />;
-  }
   if (projectConfig.apartmentFallback) {
     return <ProceduralSinpasApartment />;
   }
-  return null;
+  return <ExternalApartmentGLB url={floor.modelUrl} />;
 }

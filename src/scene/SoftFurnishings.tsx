@@ -35,8 +35,8 @@ export function Cushion({width,height,material,position,rotation}: {
       seam.push(new THREE.Vector3(...pillow(u,v,0)));
     }
     return [
-      surface(52,40,(u,v)=>pillow(1-u,v,1)),
-      surface(52,40,(u,v)=>pillow(u,v,-1)),
+      surface(36,32,(u,v)=>pillow(1-u,v,1)),
+      surface(36,32,(u,v)=>pillow(u,v,-1)),
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seam,true),100,.0035,5,true)
     ];
   },[width,height]);
@@ -46,7 +46,7 @@ export function Cushion({width,height,material,position,rotation}: {
 }
 
 export function BedLinen({w,d,linen,throwMat}:{w:number;d:number;linen:THREE.Material;throwMat:THREE.Material}) {
-  const layers=useMemo(()=>[0,1,2].map(layer=>surface(142,86,(u,v)=>{
+  const layers=useMemo(()=>[0,1,2].map(layer=>surface(108,layer===0?64:24,(u,v)=>{
     const blanket=layer===2;
     const fold=layer===1;
     const x=(u-.5)*(w+(blanket?.96:.78));

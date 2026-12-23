@@ -39,8 +39,9 @@ export function PhotorealLayer() {
   // Smooth mouse-drag pan & wheel zoom state
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1.06);
-  const dragRef = useRef<{ active: boolean; startX: number; startY: number; baseX: number; baseY: number }>({
+  const dragRef = useRef<{ active: boolean; moved: boolean; startX: number; startY: number; baseX: number; baseY: number }>({
     active: false,
+    moved: false,
     startX: 0,
     startY: 0,
     baseX: 0,
@@ -60,6 +61,7 @@ export function PhotorealLayer() {
   const onPointerDown = (e: React.PointerEvent) => {
     dragRef.current = {
       active: true,
+      moved: false,
       startX: e.clientX,
       startY: e.clientY,
       baseX: pan.x,
@@ -71,6 +73,7 @@ export function PhotorealLayer() {
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
+    if (Math.hypot(dx, dy) > 5) dragRef.current.moved = true;
     const maxPan = stage === 'DOLLHOUSE' ? 180 : 140 * zoom;
     setPan({
       x: Math.max(-maxPan, Math.min(maxPan, dragRef.current.baseX + dx)),
@@ -130,6 +133,7 @@ export function PhotorealLayer() {
                     onMouseEnter={() => selectFloor(idx)}
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (dragRef.current.moved) return;
                       enterResidence(idx, 'APARTMENT');
                     }}
                     className={`group relative flex-1 w-full transition-all duration-200 cursor-pointer border-y ${isSelected
@@ -196,6 +200,7 @@ export function PhotorealLayer() {
               key={i}
               onClick={(e) => {
                 e.stopPropagation();
+                if (dragRef.current.moved) return;
                 startWalkthrough(hs.stopIdx);
               }}
               style={{ left: `${hs.x}%`, top: `${hs.y}%` }}

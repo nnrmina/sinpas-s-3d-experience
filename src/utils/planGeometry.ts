@@ -126,6 +126,7 @@ export interface EntranceMeta {
 }
 
 export interface ParsedApartment {
+  hallContains?:(x:number,z:number)=>boolean;
   code: ApartmentTypeCode;
   widthM: number;
   depthM: number;
@@ -390,7 +391,7 @@ export function getParsedApartment(code: ApartmentTypeCode): ParsedApartment {
   });
 
   // 4. Parse furniture items with exact scan -> display -> 3D transforms
-  const furniture: ParsedFurniture[] = furn.items.map((item) => {
+  const furniture: ParsedFurniture[] = furn.items.filter(item=>code!=='2S'||item.type!=='desk').map((item) => {
     const def = FURNITURE_SIZES_MM[item.type] ?? [600, 600];
     const wMm = item.w ?? def[0];
     const dMm = item.d ?? def[1];
@@ -489,18 +490,50 @@ export function getParsedApartment(code: ApartmentTypeCode): ParsedApartment {
   return parsed;
 }
 
-// A body radius keeps the eye away from glass, walls and balcony rails.
-export function canStand(a: ParsedApartment, x: number, z: number) {
-  if (!pointInPoly(x, z, a.outlinePoints)) {
-    const e = a.entrance;
-    const dx = x - e.cx, dz = z - e.cz;
-    const depth = dx * e.outX + dz * e.outZ;
-    if (depth < 0 || depth > 5.6 || Math.abs(dx * e.outZ - dz * e.outX) > 3.15) return false;
+type Barrier = { x:number; z:number; rx:number; rz:number };
+const barrierCache = new WeakMap<ParsedApartment,Barrier[]>();
+function barriers(a:ParsedApartment) {
+  const cached=barrierCache.get(a);
+  if(cached) return cached;
+  const boxes=a.walls.filter(w=>w.kind!=='door').map(w=>({
+    x:w.cx,z:w.cz,rx:w.sx/2+.16,rz:w.sz/2+.16
+  }));
+  for(const f of a.furniture){
+    if(f.type==='rug'||f.type.startsWith('plant')||f.type==='floor_lamp') continue;
+    // Table envelopes include pulled-out chairs. Keep the aisle usable.
+    const inset=f.type.startsWith('dining')||f.type==='desk' ? .23 :
+      ['wardrobe','fridge','kitchen_line'].includes(f.type) ? -.04 : .05;
+    const rotated=Math.abs(Math.sin(f.rotY))>.7;
+    boxes.push({x:f.cx,z:f.cz,rx:(rotated?f.d:f.w)/2-inset,rz:(rotated?f.w:f.d)/2-inset});
   }
-  return !a.walls.some(w => w.kind !== 'door' &&
-    Math.abs(w.cx - x) < w.sx / 2 + .16 && Math.abs(w.cz - z) < w.sz / 2 + .16);
+  barrierCache.set(a,boxes);
+  return boxes;
+}
+function insidePlan(a:ParsedApartment,x:number,z:number) {
+  if(pointInPoly(x,z,a.outlinePoints)) return true;
+  return a.hallContains?.(x,z)??false;
+}
+export function canStand(a:ParsedApartment,x:number,z:number) {
+  return insidePlan(a,x,z) && !barriers(a).some(b=>Math.abs(b.x-x)<b.rx && Math.abs(b.z-z)<b.rz);
 }
 
+// Intersect the segment with each expanded rectangle. Checking both axes
+// together prevents diagonal shortcuts from clipping furniture corners.
+function unobstructed(a:ParsedApartment,[x,z]:WalkPoint,[tx,tz]:WalkPoint){
+  const dx=tx-x,dz=tz-z;
+  for(const b of barriers(a)){
+    if(Math.max(x,tx)<=b.x-b.rx || Math.min(x,tx)>=b.x+b.rx ||
+       Math.max(z,tz)<=b.z-b.rz || Math.min(z,tz)>=b.z+b.rz) continue;
+    if(!dx||!dz) return false;
+    const left=(b.x-b.rx-x)/dx,right=(b.x+b.rx-x)/dx;
+    const near=(b.z-b.rz-z)/dz,far=(b.z+b.rz-z)/dz;
+    if(Math.max(Math.min(left,right),Math.min(near,far)) <
+       Math.min(Math.max(left,right),Math.max(near,far))) return false;
+  }
+  const n=Math.ceil(Math.hypot(dx,dz)/.06);
+  for(let i=1;i<=n;i++) if(!insidePlan(a,x+dx*i/n,z+dz*i/n)) return false;
+  return true;
+}
 export function safeSpot(a: ParsedApartment, x: number, z: number, roomId?: string) {
   const room = a.rooms.find(r => r.id === roomId);
   for (let i = 0; i <= 70; i++) {
@@ -511,4 +544,39 @@ export function safeSpot(a: ParsedApartment, x: number, z: number, roomId?: stri
     }
   }
   return [x, z];
+}
+
+type WalkPoint = [number, number];
+
+// Find open doorways on the apartment grid, then remove redundant corners
+// only when the entire shortcut has clearance.
+export function roomRoute(apt: ParsedApartment, from: WalkPoint, to: WalkPoint): WalkPoint[] {
+  const clear = (a:WalkPoint,b:WalkPoint) => unobstructed(apt,a,b);
+  if (clear(from,to)) return [to];
+  const queue: WalkPoint[] = [from], parent = [-1];
+  const seen = new Set([0]);
+  for (let i=0;i<queue.length && i<30000;i++) {
+    const pt = queue[i];
+    if (Math.hypot(pt[0]-to[0],pt[1]-to[1])<.25 && clear(pt,to)) {
+      const path = [to];
+      for(let j=i;j>0;j=parent[j]) path.push(queue[j]);
+      const result:WalkPoint[]=[];
+      let last=from;
+      while(path.length){
+        const k=path.findIndex(p=>clear(last,p));
+        if(k<0) return [];
+        result.push(last=path[k]);
+        path.length=k;
+      }
+      return result;
+    }
+    for (const [dx,dz] of [[.12,0],[-.12,0],[0,.12],[0,-.12]]) {
+      const next:WalkPoint = [pt[0]+dx,pt[1]+dz];
+      const key = Math.round((next[0]-from[0])/.12)*1000+Math.round((next[1]-from[1])/.12);
+      if(seen.has(key)) continue;
+      seen.add(key);
+      if(canStand(apt,...next)) {queue.push(next);parent.push(i);}
+    }
+  }
+  return [];
 }

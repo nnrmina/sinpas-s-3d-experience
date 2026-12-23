@@ -1,3 +1,35 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2190-2199, U+2212, U+FEFF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-02FF, U+0300-036F, U+1E00-1EFF;
+}
+
+@font-face {
+  font-family: 'Lora';
+  src: url('@fontsource-variable/lora/files/lora-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2190-2199, U+2212, U+FEFF;
+}
+
+@font-face {
+  font-family: 'Lora';
+  src: url('@fontsource-variable/lora/files/lora-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-02FF, U+0300-036F, U+1E00-1EFF;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,7 +43,8 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    @apply font-sans;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -41,4 +74,15 @@
 
 .hotspot-ring {
   animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [aria-hidden="false"] .scene-loading-bar {
+    animation: scene-loading 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes scene-loading {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
 }

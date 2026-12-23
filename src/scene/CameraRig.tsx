@@ -6,8 +6,8 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import gsap from 'gsap';
 import { projectConfig } from '../config/projectConfig';
 import { ExteriorPreset, useAppStore } from '../store/useAppStore';
-import { getParsedApartment, canStand, safeSpot } from '../utils/planGeometry';
-import { getLobbyLandmarks } from './LobbyAndStairs';
+import { getParsedApartment, canStand, safeSpot, roomRoute } from '../utils/planGeometry';
+import {useHall} from './useHall';
 
 const EXTERIOR_PRESETS: Record<ExteriorPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
   OVERVIEW: { pos: [54, 34, 72], target: [0, 22, 0] },
@@ -16,7 +16,7 @@ const EXTERIOR_PRESETS: Record<ExteriorPreset, { pos: [number, number, number]; 
   AERIAL: { pos: [82, 74, 96], target: [0, 10, -18] },
 };
 
-const FLOOR_DOLLHOUSE_POS = new THREE.Vector3(0, 34, 34);
+const FLOOR_DOLLHOUSE_POS = new THREE.Vector3(0, 26, 19);
 const FLOOR_DOLLHOUSE_TARGET = new THREE.Vector3(0, 0.5, 0);
 
 const APT_DOLLHOUSE_POS = new THREE.Vector3(10.2, 10.4, 11.4);
@@ -34,7 +34,7 @@ export function CameraRig() {
   const exteriorPreset = useAppStore((s) => s.exteriorPreset);
   const exteriorPresetTick = useAppStore((s) => s.exteriorPresetTick);
 
-  const selectedDesign = useAppStore((s) => s.stage === 'WALKTHROUGH' ? s.selectedDesign : '3S');
+  const selectedDesign = useAppStore((s) => s.selectedDesign);
   const walkthroughProgress = useAppStore((s) => s.walkthroughProgress);
   const walkTargetRequest = useAppStore((s) => s.walkTargetRequest);
   const resetViewTick = useAppStore((s) => s.resetViewTick);
@@ -57,8 +57,12 @@ export function CameraRig() {
   const telemetryClockRef = useRef(0);
 
   const aptConfig = projectConfig.apartments[selectedDesign];
-  const parsedApt = useMemo(() => getParsedApartment(selectedDesign), [selectedDesign]);
-  const lobbyLandmarks = useMemo(() => getLobbyLandmarks(parsedApt.entrance), [parsedApt]);
+  const lobbyLandmarks=useHall();
+  const parsedApt=useMemo(()=>({...getParsedApartment(selectedDesign),hallContains:lobbyLandmarks.contains}),[selectedDesign,lobbyLandmarks]);
+  const scroll=useRef(new THREE.Vector2());
+  const route=useRef<gsap.core.Timeline|null>(null);
+  const held=useRef(0);
+  const entering=useAppStore(s=>s.entering);
 
   const { posCurve, targetCurve } = useMemo(() => {
     const posPts = aptConfig.splinePositions.map((p) => new THREE.Vector3(...p));
@@ -71,7 +75,7 @@ export function CameraRig() {
 
   // Track mouse movement for Guided free-look AND Free-Walk 360° click-drag look
   useEffect(() => {
-    let pointer = -1, lastX = 0, lastY = 0;
+    let pointer = -1, lastX = 0, lastY = 0, downX=0, downY=0;
     const onMove = (e: PointerEvent) => {
       if (isDraggingRef.current && pointer !== e.pointerId) return;
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
@@ -81,7 +85,8 @@ export function CameraRig() {
       mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
 
       if (isDraggingRef.current && stage === 'WALKTHROUGH' && walkMode === 'FREE' && !isDebugMode) {
-        // Natural Matterport / Street-View drag direction with smooth inertia damping
+        if(performance.now()-held.current<340&&Math.hypot(e.clientX-downX,e.clientY-downY)>6)held.current=0;
+        route.current?.kill();
         targetEulerRef.current.y += dx * 0.0042;
         targetEulerRef.current.x = THREE.MathUtils.clamp(
           targetEulerRef.current.x + dy * 0.0036,
@@ -93,6 +98,9 @@ export function CameraRig() {
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button === 0 && stage === 'WALKTHROUGH' && walkMode === 'FREE' && !isDebugMode) {
+        downX=e.clientX; downY=e.clientY;
+        held.current=performance.now();
+        mouseRef.current.x=2*e.clientX/window.innerWidth-1;
         pointer = e.pointerId;
         lastX = e.clientX;
         lastY = e.clientY;
@@ -101,6 +109,7 @@ export function CameraRig() {
     };
     const onPointerUp = (e: PointerEvent) => {
       if (pointer !== e.pointerId) return;
+      held.current=0;
       isDraggingRef.current = false;
     };
 
@@ -121,7 +130,7 @@ export function CameraRig() {
   useEffect(() => {
     if (stage !== 'WALKTHROUGH' || isDebugMode) return;
 
-    const clearKeys = () => { keysRef.current = {}; };
+    const clearKeys = () => { keysRef.current = {}; held.current=0; isDraggingRef.current=false; scroll.current.set(0,0); };
     window.addEventListener("blur", clearKeys);
     const onKeyDown = (e: KeyboardEvent) => {
       keysRef.current[e.code] = true;
@@ -148,10 +157,10 @@ export function CameraRig() {
         targetProgressRef.current = next;
         setWalkthroughProgress(next);
       } else {
-        const yaw = freeEulerRef.current.y;
-        const step = THREE.MathUtils.clamp(e.deltaY * .0045, -.45, .45);
-        const pos = camera.position;
-        useAppStore.getState().requestWalkTo(pos.x + Math.sin(yaw)*step, pos.z + Math.cos(yaw)*step);
+        const scale=e.deltaMode===1?.095:e.deltaMode===2?.65:.005;
+        scroll.current.x+=e.deltaX*scale;
+        scroll.current.y-=e.deltaY*scale;
+        scroll.current.clampLength(0,1.25);
       }
     };
     const dom = gl.domElement;
@@ -175,6 +184,8 @@ export function CameraRig() {
   }, [walkthroughProgress, stage, walkMode]);
 
   useEffect(() => {
+    route.current?.kill();
+    scroll.current.set(0,0);
     if (!walkTargetRequest || stage !== 'WALKTHROUGH' || isDebugMode) return;
     const { x, z, lookX, lookZ } = walkTargetRequest;
     const pos = camera.position;
@@ -182,10 +193,22 @@ export function CameraRig() {
     isTransitioningRef.current = false;
     if (lookX !== undefined && lookZ !== undefined) {
       const [px, pz] = safeSpot(parsedApt, x, z);
-      pos.set(px, EYE_HEIGHT, pz);
-      camera.lookAt(lookX, 1.3, lookZ);
-      freeEulerRef.current.setFromQuaternion(camera.quaternion, 'YXZ');
-      targetEulerRef.current.copy(freeEulerRef.current);
+      const path=roomRoute(parsedApt,[pos.x,pos.z],[px,pz]);
+      if(!path.length)return;
+      const timeline=gsap.timeline();
+      route.current=timeline;
+      const face=(dx:number,dz:number)=>{
+        const angle=Math.atan2(-dx,-dz)-targetEulerRef.current.y;
+        targetEulerRef.current.y+=Math.atan2(Math.sin(angle),Math.cos(angle));
+        targetEulerRef.current.x=-.1;
+      };
+      let sx=pos.x,sz=pos.z;
+      for(const [tx,tz] of path){
+        const dx=tx-sx,dz=tz-sz,len=Math.hypot(dx,dz);
+        timeline.to(pos,{x:tx,z:tz,duration:len/2.7,ease:'none',onStart:()=>{if(len>.7)face(dx,dz)}});
+        sx=tx;sz=tz;
+      }
+      timeline.call(()=>face(lookX-px,lookZ-pz));
       return;
     }
     const distance = Math.hypot(x - pos.x, z - pos.z);
@@ -213,6 +236,7 @@ export function CameraRig() {
   useLayoutEffect(() => {
     if (isDebugMode) return;
     if (controlsRef.current) gsap.killTweensOf(controlsRef.current.target);
+    route.current?.kill();
     gsap.killTweensOf(camera.position);
     gsap.killTweensOf(lookAtProxyRef.current);
     if (camera instanceof THREE.PerspectiveCamera) {
@@ -222,28 +246,13 @@ export function CameraRig() {
     }
     if (stage === 'HERO') {
       const preset = EXTERIOR_PRESETS[exteriorPreset];
-      isTransitioningRef.current = true;
-      gsap.to(camera.position, {
-        x: preset.pos[0], y: preset.pos[1], z: preset.pos[2],
-        duration: 1.15, ease: 'power3.out',
-        onComplete: () => {
-          if (controlsRef.current) {
-            controlsRef.current.target.set(...preset.target);
-            controlsRef.current.update();
-          }
-          isTransitioningRef.current = false;
-        },
-      });
+      camera.position.set(...preset.pos);
+      camera.lookAt(...preset.target);
       if (controlsRef.current) {
-        gsap.to(controlsRef.current.target, {
-          x: preset.target[0],
-          y: preset.target[1],
-          z: preset.target[2],
-          duration: 1.15,
-          ease: 'power3.out',
-          onUpdate: () => controlsRef.current?.update(),
-        });
+        controlsRef.current.target.set(...preset.target);
+        controlsRef.current.update();
       }
+      isTransitioningRef.current = false;
     } else if (stage === 'DOLLHOUSE') {
       const targetPos = dollhouseMode === 'FLOOR' ? FLOOR_DOLLHOUSE_POS : APT_DOLLHOUSE_POS;
       const targetLook = dollhouseMode === 'FLOOR' ? FLOOR_DOLLHOUSE_TARGET : APT_DOLLHOUSE_TARGET;
@@ -263,10 +272,18 @@ export function CameraRig() {
       if (walkMode === 'FREE') {
         const state = useAppStore.getState();
         const stop = aptConfig.stops[state.activeStopIndex];
-        const [x,z] = state.startInLobby ? lobbyLandmarks.lobbyCenter :
+        const [x,z] = entering ? safeSpot(parsedApt,...lobbyLandmarks.insideHall) : state.startInLobby ? lobbyLandmarks.lobbyCenter :
           safeSpot(parsedApt, stop.position[0], stop.position[2], stop.roomId);
         camera.position.set(x, EYE_HEIGHT, z);
-        if (state.startInLobby) camera.lookAt(parsedApt.entrance.cx, 1.45, parsedApt.entrance.cz);
+        if(entering){
+          const ent=parsedApt.entrance;
+          camera.lookAt(x-ent.outX,1.45,z-ent.outZ);
+          camera.position.set(ent.cx+ent.outX*.42,EYE_HEIGHT,ent.cz+ent.outZ*.42);
+          gsap.to(camera.position,{x,z,duration:.58,ease:'power1.out'});
+        }else if(state.startInLobby){
+          const [tx,tz]=lobbyLandmarks.world(0,0);
+          camera.lookAt(tx,1.45,tz);
+        }
         else camera.lookAt(...stop.target);
         freeEulerRef.current.setFromQuaternion(camera.quaternion, 'YXZ');
         targetEulerRef.current.copy(freeEulerRef.current);
@@ -301,7 +318,7 @@ export function CameraRig() {
         ease: 'power3.inOut',
       });
     }
-  }, [stage, dollhouseMode, isDebugMode, camera, posCurve, targetCurve, lobbyLandmarks, parsedApt.entrance]);
+  }, [stage, entering, dollhouseMode, isDebugMode, camera, posCurve, targetCurve, lobbyLandmarks, parsedApt.entrance]);
 
   // Reset View in Dollhouse
   useEffect(() => {
@@ -345,16 +362,16 @@ export function CameraRig() {
         }
       } else if (walkMode === 'FREE') {
         // --- TRUE FIRST-PERSON FREE WALK ENGINE (Smooth Damped Mouse Look) ---
-        const lookLerp = Math.min(1, delta * 12);
+        const lookLerp = 1-Math.exp(-8*delta);
         freeEulerRef.current.y = THREE.MathUtils.lerp(freeEulerRef.current.y, targetEulerRef.current.y, lookLerp);
         freeEulerRef.current.x = THREE.MathUtils.lerp(freeEulerRef.current.x, targetEulerRef.current.x, lookLerp);
         camera.quaternion.setFromEuler(freeEulerRef.current);
 
         const dpad = useAppStore.getState().dpadInput;
         const speed = (keysRef.current['ShiftLeft'] || keysRef.current['ShiftRight'] ? 3.8 : 1.85) * Math.min(delta, .1);
-        const yawEuler = new THREE.Euler(0, freeEulerRef.current.y, 0, 'YXZ');
-        tempDir.set(0, 0, -1).applyEuler(yawEuler);
-        tempRight.set(1, 0, 0).applyEuler(yawEuler);
+        const yaw=freeEulerRef.current.y;
+        tempDir.set(-Math.sin(yaw),0,-Math.cos(yaw));
+        tempRight.set(-tempDir.z,0,tempDir.x);
 
         tempPos.set(0,0,0);
         if (keysRef.current['KeyW'] || keysRef.current['ArrowUp'] || dpad.forward) {
@@ -370,11 +387,26 @@ export function CameraRig() {
           tempPos.addScaledVector(tempRight, -speed);
         }
 
+        if(held.current&&performance.now()-held.current>340&&isDraggingRef.current){
+          tempPos.addScaledVector(tempDir,speed);
+          tempPos.addScaledVector(tempRight,mouseRef.current.x*speed*.85);
+        }
+        tempPos.clampLength(0,speed);
+        if(scroll.current.lengthSq()>.000001){
+          const amount=1-Math.exp(-10*Math.min(.06,delta));
+          tempPos.addScaledVector(tempRight,scroll.current.x*amount);
+          tempPos.addScaledVector(tempDir,scroll.current.y*amount);
+          scroll.current.multiplyScalar(1-amount);
+        }
         if (tempPos.lengthSq()) {
           const pos = camera.position;
-          gsap.killTweensOf(pos);
-          const steps = Math.ceil(speed / .06);
-          tempPos.setLength(speed / steps);
+          if (route.current) {
+            route.current.kill();
+            route.current=null;
+          }
+          if (gsap.isTweening(pos)) gsap.killTweensOf(pos);
+          const steps = Math.ceil(tempPos.length() / .06);
+          tempPos.divideScalar(steps);
           for (let i = 0; i < steps; i++) {
             if (canStand(parsedApt, pos.x + tempPos.x, pos.z)) pos.x += tempPos.x;
             if (canStand(parsedApt, pos.x, pos.z + tempPos.z)) pos.z += tempPos.z;
@@ -385,22 +417,15 @@ export function CameraRig() {
         const ent = parsedApt.entrance;
         const dx = camera.position.x - ent.cx;
         const dz = camera.position.z - ent.cz;
-        const cosR = Math.cos(-ent.lobbyRotY);
-        const sinR = Math.sin(-ent.lobbyRotY);
-        const lx = dx * cosR + dz * sinR;
-        const lz = -dx * sinR + dz * cosR;
-
-        let targetEyeY = EYE_HEIGHT;
-        const sb = lobbyLandmarks.stairsLocalBox;
-        if (lx >= sb.minX && lx <= sb.maxX && lz >= sb.minZ && lz <= sb.maxZ + 1.2) {
-          const tStair = THREE.MathUtils.clamp((lz - sb.minZ) / (sb.maxZ - sb.minZ), 0, 1);
-          targetEyeY = EYE_HEIGHT + tStair * 1.92;
-        }
+        const [hx,hz]=lobbyLandmarks.local(camera.position.x,camera.position.z);
+        const lx=lobbyLandmarks.core-hx;
+        const targetEyeY=EYE_HEIGHT+(lx>1.3&&lx<3.1&&hz>-5.6?THREE.MathUtils.clamp((-hz-1.32)/3.36,0,1)*1.92:0);
         camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetEyeY, Math.min(1, delta * 9));
 
         // Automatically open the apartment's walnut entrance door when you approach within 1.9m!
         const distToDoor = Math.hypot(dx, dz);
         const isOpen = useAppStore.getState().frontDoorOpen;
+        if(distToDoor>2.35&&isOpen)setFrontDoorOpen(false);
         if (distToDoor < 1.9 && !isOpen) {
           setFrontDoorOpen(true);
         }
@@ -436,9 +461,11 @@ export function CameraRig() {
       telemetryClockRef.current += delta;
       if (telemetryClockRef.current > 0.05) {
         telemetryClockRef.current = 0;
-        const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        const forward = tempDir.set(0,0,-1).applyQuaternion(camera.quaternion);
         const yaw = Math.atan2(forward.x, forward.z);
-        updateCameraTelemetry(camera.position.x, camera.position.z, yaw);
+        const prev=useAppStore.getState().cameraTelemetry;
+        if(Math.abs(prev.x-camera.position.x)+Math.abs(prev.z-camera.position.z)+Math.abs(prev.yaw-yaw)>.001)
+          updateCameraTelemetry(camera.position.x, camera.position.z, yaw);
       }
     }
   });

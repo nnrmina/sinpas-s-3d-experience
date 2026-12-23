@@ -73,7 +73,11 @@ function ElevatorAndStairCore({
 }: {
   block: 'A' | 'B';
   core: GlobalCommonArea;
-  mats: Record<string, THREE.Material>;
+  mats: Record<
+    'brassIndicator' | 'coreWall' | 'corridorFloor' | 'handrail' | 'liftCabin' |
+    'liftShaft' | 'shaftBlock' | 'stairConcrete' | 'stairStep' | 'steelDoor',
+    THREE.Material
+  >;
 }) {
   const stairBox = rectToBox(core.stair);
   const lifts = core.lifts.map(rectToBox);
@@ -219,6 +223,8 @@ function ElevatorAndStairCore({
  * Clicking any apartment opens its furnished 3D cutaway & walkthrough!
  */
 export function FullFloorCutaway() {
+  const block=useAppStore(s=>s.block);
+  const center=block==='A'?-14.2:14.2;
   const selectedFloorIndex = useAppStore((s) => s.selectedFloorIndex);
   const setSelectedDesign = useAppStore((s) => s.setSelectedDesign);
   const setDollhouseMode = useAppStore((s) => s.setDollhouseMode);
@@ -250,8 +256,19 @@ export function FullFloorCutaway() {
       }),
       wallOuter: new THREE.MeshStandardMaterial({ color: '#EFEBE3', roughness: 0.75 }),
       wallHover: new THREE.MeshStandardMaterial({ color: '#F5D399', roughness: 0.5 }),
+      flatHover: new THREE.MeshStandardMaterial({ color: '#F5C478', roughness: 0.62 }),
+      roomHover: new THREE.MeshStandardMaterial({ color: '#F8D79E', roughness: 0.58 }),
+      loggia: new THREE.MeshStandardMaterial({ color: '#E4E0D8', roughness: 0.58 }),
     };
   }, []);
+
+  const designMats = useMemo<Record<ApartmentTypeCode, THREE.MeshStandardMaterial>>(() => ({
+    '3S': new THREE.MeshStandardMaterial({ color: DESIGN_TINT['3S'], roughness: 0.6 }),
+    '2S': new THREE.MeshStandardMaterial({ color: DESIGN_TINT['2S'], roughness: 0.6 }),
+    '1S59': new THREE.MeshStandardMaterial({ color: DESIGN_TINT['1S59'], roughness: 0.6 }),
+    '1S58': new THREE.MeshStandardMaterial({ color: DESIGN_TINT['1S58'], roughness: 0.6 }),
+    '1K': new THREE.MeshStandardMaterial({ color: DESIGN_TINT['1K'], roughness: 0.6 }),
+  }), []);
 
   // Prebuild flat shapes for all 14 apartments
   const flats = useMemo(() => {
@@ -323,20 +340,14 @@ export function FullFloorCutaway() {
   }, [floorNum]);
 
   return (
-    <group>
-      {/* Full Building Floorplate Plinth (56.6m x 21.4m) */}
-      <mesh position={[0, -0.18, 0]} material={mats.slab} receiveShadow castShadow>
-        <boxGeometry args={[57.2, 0.36, 22.0]} />
+    <group position={[-center,0,0]}>
+      <mesh position={[center,-.18,0]} material={mats.slab} receiveShadow>
+        <boxGeometry args={[28.6,.36,22]} />
       </mesh>
-
-      {/* Block A & Block B Elevator & Staircase Cores */}
-      <ElevatorAndStairCore block="A" core={data.common_areas.A} mats={mats} />
-      <ElevatorAndStairCore block="B" core={data.common_areas.B} mats={mats} />
-
-      {/* All 14 Apartments (A-1..A-7 and B-1..B-7) */}
-      {flats.map(({ posId, officialCode, pos, cx, cz, floorGeo, roomGeos, wallSegs }) => {
+      <ElevatorAndStairCore block={block} core={data.common_areas[block]} mats={mats} />
+      {flats.filter(f=>f.pos.block===block).map(({ posId, officialCode, pos, cx, cz, floorGeo, roomGeos, wallSegs }) => {
         const isHovered = hoveredPos === posId;
-        const baseColor = DESIGN_TINT[pos.design];
+        const designMat = designMats[pos.design];
 
         return (
           <group
@@ -353,26 +364,23 @@ export function FullFloorCutaway() {
             onClick={(e) => {
               e.stopPropagation();
               document.body.style.cursor = 'auto';
-              setSelectedDesign(pos.design, officialCode);
-              setDollhouseMode('APARTMENT');
+              if (e.delta <= 5) {
+                setSelectedDesign(pos.design, officialCode);
+                setDollhouseMode('APARTMENT');
+              }
             }}
           >
             {/* Apartment Base Floor */}
-            <mesh geometry={floorGeo} receiveShadow>
-              <meshStandardMaterial
-                color={isHovered ? '#F5C478' : baseColor}
-                roughness={0.62}
-              />
-            </mesh>
+            <mesh geometry={floorGeo} material={isHovered ? mats.flatHover : designMat} receiveShadow />
 
             {/* Individual Room Insets */}
             {roomGeos.map((rg) => (
-              <mesh key={rg.id} geometry={rg.geo} receiveShadow>
-                <meshStandardMaterial
-                  color={rg.loggia ? '#E4E0D8' : isHovered ? '#F8D79E' : baseColor}
-                  roughness={0.58}
-                />
-              </mesh>
+              <mesh
+                key={rg.id}
+                geometry={rg.geo}
+                material={rg.loggia ? mats.loggia : isHovered ? mats.roomHover : designMat}
+                receiveShadow
+              />
             ))}
 
             {/* Raised Architectural Cutaway Perimeter Walls */}
@@ -390,7 +398,7 @@ export function FullFloorCutaway() {
             ))}
 
             {/* Interactive Apartment Code Badge (A-1 .. B-7) */}
-            <Html position={[cx, 1.65, cz]} center distanceFactor={34} zIndexRange={[8, 0]}>
+            <Html position={[cx, 1.65, cz]} center distanceFactor={26} zIndexRange={[8, 0]}>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -404,7 +412,7 @@ export function FullFloorCutaway() {
                 }`}
               >
                 <span className="text-[11px] font-bold tracking-wide leading-none">
-                  {officialCode}
+                  {officialCode} · {posId}
                 </span>
                 <span className="text-[9px] opacity-75 mt-0.5 whitespace-nowrap">
                   {pos.design} · {pos.totals.total_m2.toFixed(1)} m²

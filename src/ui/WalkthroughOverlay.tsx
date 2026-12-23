@@ -14,7 +14,8 @@ import {
 import { projectConfig } from '../config/projectConfig';
 import { useAppStore } from '../store/useAppStore';
 import { getParsedApartment, pointInPoly, safeSpot } from '../utils/planGeometry';
-import { getLobbyLandmarks } from '../scene/LobbyAndStairs';
+import {useHall,enterUnit} from '../scene/useHall';
+import {label} from '../utils/hall';
 import { PANORAMA_ROOMS, PanoramaRoomId } from '../scene/PanoramaWalkthrough';
 
 function LiveMiniMap() {
@@ -38,7 +39,7 @@ function LiveMiniMap() {
 
   return (
     <div className="pointer-events-auto w-40 h-28 rounded-xl bg-white/85 backdrop-blur-md border border-black/10 p-2 shadow-lg flex flex-col">
-      <div className="flex items-center justify-between text-[8px] uppercase tracking-[0.2em] text-[#6A6760] mb-1">
+      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#6A6760] mb-1">
         <span>Plan · {selectedDesign}</span>
         <span>Canlı</span>
       </div>
@@ -105,9 +106,8 @@ export function WalkthroughOverlay() {
   const setElevatorPanelOpen = useAppStore((s) => s.setElevatorPanelOpen);
   const rideElevatorToFloor = useAppStore((s) => s.rideElevatorToFloor);
 
-  const parsedApt = useMemo(() => getParsedApartment(selectedDesign), [selectedDesign]);
-  const landmarks = useMemo(() => getLobbyLandmarks(parsedApt.entrance), [parsedApt]);
-
+  const landmarks=useHall();
+  const unit=landmarks.active;
   if (walkthroughPhotoMode || stage !== 'WALKTHROUGH') return null;
 
   const stops = projectConfig.apartments[selectedDesign].stops;
@@ -151,7 +151,23 @@ export function WalkthroughOverlay() {
           3D Plan
         </button>
 
-        <span className="rounded-full bg-black/60 px-4 py-2 text-xs text-white">Sumqayıt · {selectedDesign}</span>
+        {walkMode==='FREE'&&<details className="pointer-events-auto relative text-xs">
+          <summary className="rounded-full bg-white/90 px-4 py-2 cursor-pointer">{unit.block} blok · Dəhliz</summary>
+          <div className="absolute right-0 mt-2 rounded-xl p-2 bg-white/95 shadow-lg w-60">
+            <button className="w-full p-2 rounded-lg bg-stone-800 text-white" onClick={e=>{
+              e.currentTarget.closest('details')!.open=false;
+              requestWalkTo(...landmarks.lobbyCenter,...landmarks.world(0,0));
+            }}>Dəhlizə çıx</button>
+            {landmarks.flats.slice().sort((a,b)=>a.index-b.index).map(u=><button key={u.id}
+              className={`block w-full p-2 rounded-lg hover:bg-stone-200 ${u===unit?'bg-amber-100':''}`}
+              onClick={e=>{
+                e.currentTarget.closest('details')!.open=false;
+                if(u===unit)requestWalkTo(...landmarks.insideHall,0,0);
+                else enterUnit(u);
+              }}>{label(u,currentFloorNumber)} · {u.id} · {u.design} · {u.area.toFixed(2)} m²</button>)}
+            <p className="p-2 text-stone-600">Yerə kliklə və ya basılı saxlayıb yönləndir. Taçpadda iki barmaqla sürüşdür.</p>
+          </div>
+        </details>}
         {/* Top-Center: 360° Photorealistic Panorama (Default) + 3D Free Walk + Guided */}
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-white/90 border border-black/10 p-1 shadow-md backdrop-blur-md">
           <button
@@ -159,7 +175,7 @@ export function WalkthroughOverlay() {
               setWalkthroughPhotoMode(false);
               setWalkMode('PANORAMA');
             }}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all cursor-pointer ${
               !walkthroughPhotoMode && walkMode === 'PANORAMA'
                 ? 'bg-[#1F1F22] text-white'
                 : 'text-[#4A4A4F] hover:text-[#1a1a1a]'
@@ -172,7 +188,7 @@ export function WalkthroughOverlay() {
               setWalkthroughPhotoMode(false);
               setWalkMode('FREE');
             }}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all cursor-pointer ${
               !walkthroughPhotoMode && walkMode === 'FREE'
                 ? 'bg-[#1F1F22] text-white'
                 : 'text-[#4A4A4F] hover:text-[#1a1a1a]'
@@ -186,7 +202,7 @@ export function WalkthroughOverlay() {
               setWalkthroughPhotoMode(false);
               setWalkMode('GUIDED');
             }}
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all cursor-pointer ${
+            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
               !walkthroughPhotoMode && walkMode === 'GUIDED'
                 ? 'bg-[#1F1F22] text-white'
                 : 'text-[#4A4A4F] hover:text-[#1a1a1a]'
@@ -195,19 +211,11 @@ export function WalkthroughOverlay() {
             <Route className="w-3.5 h-3.5 text-[#D4A95E]" />
             Avto Tur
           </button>
-          <span className="hidden md:inline-block px-2.5 text-[11px] font-semibold text-[#845A28] border-l border-black/10">
+          <span className="hidden md:inline-block px-2.5 text-[12px] font-semibold text-[#845A28] border-l border-black/10">
             Mərtəbə {String(currentFloorNumber).padStart(2, '0')}
           </span>
         </div>
 
-        {/* Top-Right: Controls Hint */}
-        <div className="hidden lg:block rounded-full bg-black/55 backdrop-blur-md px-3.5 py-1.5 text-[10px] tracking-wide text-white/95">
-          {isPano
-            ? 'Sol klik sürüşdür: 360° ətrafa bax · Scroll: Yaxınlaşdır · Otaq oxlarına klikləyib keçin'
-            : walkMode === 'FREE'
-              ? 'WASD / Oxlar: Gəz · Sol klik sürüşdür: 360° bax · Halqalara klik: Ora get'
-              : 'Scroll ilə otaqlar arası hərəkət edin · Vizualizasiya'}
-        </div>
       </header>
 
       {/* BOTTOM ROW: Room Card + Navigation & Lobby Shortcuts + Walk D-Pad + Mini-Map */}
@@ -217,20 +225,20 @@ export function WalkthroughOverlay() {
           key={isPano ? activePanoramaRoom : activeStop.id}
           className="pointer-events-auto bg-white/88 backdrop-blur-md border border-black/5 rounded-2xl shadow-xl p-4 w-full sm:w-72"
         >
-          <div className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#845A28] mb-1">
+          <div className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#845A28] mb-1">
             {stopNum} / {totalNum} · {cardRoomName}
           </div>
           <h3 className="font-display text-xl font-medium leading-snug text-[#1a1a1a]">
             {cardTitle}
           </h3>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-[#4A4A4F]">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[#4A4A4F]">
             {cardDesc}
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1">
             {cardTags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-[#1F1F22]/5 border border-black/10 px-2 py-0.5 text-[9px] font-medium text-[#3A3835]"
+                className="rounded-full bg-[#1F1F22]/5 border border-black/10 px-2 py-0.5 text-[10px] font-medium text-[#3A3835]"
               >
                 {tag}
               </span>
@@ -259,7 +267,7 @@ export function WalkthroughOverlay() {
                   setElevatorPanelOpen(true);
                 }
               }}
-              className="rounded-full bg-[#D4A95E] hover:bg-[#e4bc74] text-[#161618] px-3 py-1 text-[10px] font-semibold tracking-wide transition-colors cursor-pointer"
+              className="rounded-full bg-[#D4A95E] hover:bg-[#e4bc74] text-[#161618] px-3 py-1 text-[11px] font-semibold tracking-wide transition-colors cursor-pointer"
             >
               Liftə Min ({currentFloorNumber})
             </button>
@@ -277,7 +285,7 @@ export function WalkthroughOverlay() {
                   );
                 }
               }}
-              className="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer"
+              className="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer"
             >
               Pilləkən
             </button>
@@ -291,7 +299,7 @@ export function WalkthroughOverlay() {
                   requestWalkTo(landmarks.insideHall[0], landmarks.insideHall[1], 0, 0);
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer"
             >
               <DoorOpen className="w-3 h-3 text-[#D4A95E]" />
               Qapıdan Gir
@@ -365,7 +373,7 @@ export function WalkthroughOverlay() {
 
             <button
               onClick={backToDollhouse}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-[#1a1a1a] hover:bg-black/5 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium text-[#1a1a1a] hover:bg-black/5 cursor-pointer"
             >
               <Box className="w-3.5 h-3.5 text-[#845A28]" />
               <span className="hidden sm:inline">Plan</span>
@@ -421,7 +429,7 @@ export function WalkthroughOverlay() {
         <div className="pointer-events-auto fixed right-6 top-1/2 -translate-y-1/2 z-40 w-64 rounded-2xl border border-[#D4A95E]/40 bg-[#161618]/95 p-5 text-white shadow-2xl backdrop-blur-xl">
           <div className="flex items-center justify-between border-b border-white/15 pb-3 mb-3">
             <div>
-              <div className="text-[9px] uppercase tracking-[0.25em] text-[#D4A95E]">
+              <div className="text-[10px] uppercase tracking-[0.1em] text-[#D4A95E]">
                 SİNPAŞ S · LİFT
               </div>
               <div className="text-sm font-medium mt-0.5">
@@ -430,7 +438,7 @@ export function WalkthroughOverlay() {
             </div>
             <button
               onClick={() => setElevatorPanelOpen(false)}
-              className="text-white/50 hover:text-white cursor-pointer"
+              className="text-white/75 hover:text-white cursor-pointer"
               aria-label="Bağla"
             >
               <X className="w-4 h-4" />
@@ -457,7 +465,7 @@ export function WalkthroughOverlay() {
             })}
           </div>
 
-          <p className="mt-3 text-[10px] text-white/50 text-center">
+          <p className="mt-3 text-[11px] text-white/75 text-center">
             İstədiyiniz mərtəbəni seçin — lift qapıları bağlanıb qalxacaq.
           </p>
         </div>
@@ -468,12 +476,13 @@ export function WalkthroughOverlay() {
 
 function RoomLinks() {
   const design = useAppStore(s => s.selectedDesign);
-  const { x, z } = useAppStore(s => s.cameraTelemetry);
   const apt = getParsedApartment(design);
+  const currentRoom = useAppStore(s => apt.rooms.find(r =>
+    pointInPoly(s.cameraTelemetry.x,s.cameraTelemetry.z,r.points))?.id);
   const stops = projectConfig.apartments[design].stops;
   return <nav aria-label="Otaqlar" className="pointer-events-auto flex max-w-full overflow-x-auto rounded-3xl bg-black/65 p-1 text-xs text-white backdrop-blur-md">
     {apt.rooms.map(room => {
-      const active = pointInPoly(x,z,room.points);
+      const active = room.id === currentRoom;
       const stop = stops.find(s => s.roomId === room.id);
       return <button key={room.id} aria-current={active ? 'location' : undefined}
         className={`shrink-0 rounded-full px-3 py-2 ${active ? 'bg-white text-black' : 'hover:bg-white/20'}`}

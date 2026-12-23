@@ -22,7 +22,7 @@ export function SwingDoor({width,material,unit}:{width:number;material:THREE.Mat
   });
   return <group ref={root}>
     <group ref={hinge} position={[-width/2,0,0]}>
-      <mesh position={[width/2,1.04,0]} material={material} castShadow>
+      <mesh position={[width/2,1.04,0]} material={material}>
         <boxGeometry args={[width,2.065,.044]}/>
       </mesh>
       <mesh position={[width-.136,1,.0]}>
