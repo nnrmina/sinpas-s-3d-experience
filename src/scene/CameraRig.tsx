@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -33,13 +33,13 @@ export function CameraRig() {
   const walkMode = useAppStore((s) => s.walkMode);
   const exteriorPreset = useAppStore((s) => s.exteriorPreset);
   const exteriorPresetTick = useAppStore((s) => s.exteriorPresetTick);
-  const selectedFloorIndex = useAppStore((s) => s.selectedFloorIndex);
-  const selectedDesign = useAppStore((s) => s.selectedDesign);
+
+  const selectedDesign = useAppStore((s) => s.stage === 'WALKTHROUGH' ? s.selectedDesign : '3S');
   const walkthroughProgress = useAppStore((s) => s.walkthroughProgress);
   const walkTargetRequest = useAppStore((s) => s.walkTargetRequest);
   const resetViewTick = useAppStore((s) => s.resetViewTick);
   const isDebugMode = useAppStore((s) => s.isDebugMode);
-  const setStage = useAppStore((s) => s.setStage);
+
   const setWalkthroughProgress = useAppStore((s) => s.setWalkthroughProgress);
   const setFrontDoorOpen = useAppStore((s) => s.setFrontDoorOpen);
   const updateCameraTelemetry = useAppStore((s) => s.updateCameraTelemetry);
@@ -210,8 +210,9 @@ export function CameraRig() {
     });
   }, [exteriorPresetTick, exteriorPreset, stage, isDebugMode, camera]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isDebugMode) return;
+    if (controlsRef.current) gsap.killTweensOf(controlsRef.current.target);
     gsap.killTweensOf(camera.position);
     gsap.killTweensOf(lookAtProxyRef.current);
     if (camera instanceof THREE.PerspectiveCamera) {
@@ -243,83 +244,16 @@ export function CameraRig() {
           onUpdate: () => controlsRef.current?.update(),
         });
       }
-    } else if (stage === 'ZOOM_TO_FLOOR') {
-      isTransitioningRef.current = true;
-      const floor = projectConfig.floors[selectedFloorIndex];
-      const targetDhPos = dollhouseMode === 'FLOOR' ? FLOOR_DOLLHOUSE_POS : APT_DOLLHOUSE_POS;
-      const targetDhLook = dollhouseMode === 'FLOOR' ? FLOOR_DOLLHOUSE_TARGET : APT_DOLLHOUSE_TARGET;
-
-      if (controlsRef.current) {
-        lookAtProxyRef.current.copy(controlsRef.current.target);
-      }
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          camera.position.copy(targetDhPos);
-          lookAtProxyRef.current.copy(targetDhLook);
-          camera.lookAt(targetDhLook);
-          if (controlsRef.current) {
-            controlsRef.current.target.copy(targetDhLook);
-            controlsRef.current.update();
-          }
-          isTransitioningRef.current = false;
-          setStage('DOLLHOUSE');
-        },
-      });
-
-      tl.to(
-        camera.position,
-        {
-          x: 8,
-          y: floor.elevationY + 0.8,
-          z: 18,
-          duration: 1.45,
-          ease: 'power3.inOut',
-        },
-        0.15
-      );
-      tl.to(
-        lookAtProxyRef.current,
-        {
-          x: 0,
-          y: floor.elevationY,
-          z: 0,
-          duration: 1.45,
-          ease: 'power3.inOut',
-        },
-        0.15
-      );
-      return () => {
-        tl.kill();
-      };
     } else if (stage === 'DOLLHOUSE') {
       const targetPos = dollhouseMode === 'FLOOR' ? FLOOR_DOLLHOUSE_POS : APT_DOLLHOUSE_POS;
       const targetLook = dollhouseMode === 'FLOOR' ? FLOOR_DOLLHOUSE_TARGET : APT_DOLLHOUSE_TARGET;
-      isTransitioningRef.current = true;
-      gsap.to(camera.position, {
-        x: targetPos.x,
-        y: targetPos.y,
-        z: targetPos.z,
-        duration: 1.1,
-        ease: 'power3.inOut',
-        onComplete: () => {
-          if (controlsRef.current) {
-            controlsRef.current.target.copy(targetLook);
-            controlsRef.current.update();
-          }
-          isTransitioningRef.current = false;
-        },
-      });
+      camera.position.copy(targetPos);
+      camera.lookAt(targetLook);
       if (controlsRef.current) {
-        gsap.to(controlsRef.current.target, {
-          x: targetLook.x,
-          y: targetLook.y,
-          z: targetLook.z,
-          duration: 1.1,
-          ease: 'power3.inOut',
-          onUpdate: () => controlsRef.current?.update(),
-        });
+        controlsRef.current.target.copy(targetLook);
+        controlsRef.current.update();
       }
+      isTransitioningRef.current = false;
     } else if (stage === 'WALKTHROUGH') {
       isTransitioningRef.current = true;
       const startT = useAppStore.getState().walkthroughProgress;
@@ -367,7 +301,7 @@ export function CameraRig() {
         ease: 'power3.inOut',
       });
     }
-  }, [stage, dollhouseMode, selectedFloorIndex, isDebugMode, camera, posCurve, targetCurve, lobbyLandmarks, parsedApt.entrance, setStage]);
+  }, [stage, dollhouseMode, isDebugMode, camera, posCurve, targetCurve, lobbyLandmarks, parsedApt.entrance]);
 
   // Reset View in Dollhouse
   useEffect(() => {
@@ -401,11 +335,6 @@ export function CameraRig() {
 
   useFrame((_, delta) => {
     if (isDebugMode) return;
-
-    if (stage === 'ZOOM_TO_FLOOR') {
-      camera.lookAt(lookAtProxyRef.current);
-      return;
-    }
 
     if (stage === 'WALKTHROUGH') {
       if (isTransitioningRef.current) {

@@ -94,7 +94,7 @@ function SceneContent() {
             shadow-bias={-0.0003}
           />
           <FullFloorCutaway />
-          <ContactShadows
+          <ContactShadows frames={1} resolution={256}
             position={[0, -0.37, 0]}
             opacity={0.4}
             scale={72}

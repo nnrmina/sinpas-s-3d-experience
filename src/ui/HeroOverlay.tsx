@@ -195,13 +195,13 @@ export function HeroOverlay() {
                   className="inline-flex items-center gap-2 bg-white text-[#161618] px-4 py-2.5 text-[10px] font-semibold tracking-[0.18em] uppercase rounded-md hover:bg-[#F0E1C7] transition-colors cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  MƏRTƏBƏ & LİFTLƏR
+                  MƏRTƏBƏ VƏ LİFTLƏR
                 </button>
                 <button
                   onClick={() => setBookingOpen(true)}
                   className="inline-flex items-center gap-2 border border-white/30 bg-white/10 text-white px-4 py-2.5 text-[10px] font-medium tracking-[0.18em] uppercase rounded-md hover:bg-white/20 transition-colors cursor-pointer"
                 >
-                  BOOK A VIEWING
+                  BAXIŞA YAZIL
                 </button>
               </div>
 
@@ -267,7 +267,7 @@ export function HeroOverlay() {
                   {projectConfig.floors.map((fl, idx) => (
                     <button
                       key={fl.floorNumber}
-                      onClick={() => selectFloor(idx)}
+                      onClick={() => enterResidence(idx, 'APARTMENT')}
                       className={`py-1 rounded text-[10px] font-semibold tracking-wider transition-all cursor-pointer ${
                         idx === selectedFloorIndex
                           ? 'bg-[#f5b971] text-[#161618] shadow-sm'
@@ -338,7 +338,7 @@ export function HeroOverlay() {
         {/* BOTTOM BAR: 360° EXTERIOR CAMERA PRESETS & INTERACTION HINT */}
         <footer className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="hidden sm:block text-[10px] tracking-[0.16em] text-white/90 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
-            Sol klik: 360° fırlat · Scroll: Yaxınlaşdır / Uzaqlaşdır · Sağ klik: Sürüşdür
+            Sol klik: 360° fırlat · Siçan çarxı: Yaxınlaşdır / Uzaqlaşdır · Sağ klik: Sürüşdür
           </div>
 
           {/* Camera View Preset Dock */}
@@ -365,7 +365,7 @@ export function HeroOverlay() {
         </footer>
       </div>
 
-      {/* BOOK A VIEWING MODAL */}
+      {/* BAXIŞA YAZIL MODAL */}
       {isBookingOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
           <div className="relative w-full max-w-md rounded-2xl border border-white/15 bg-[#161618] p-7 text-white shadow-2xl">
@@ -375,15 +375,15 @@ export function HeroOverlay() {
                 setSubmitted(false);
               }}
               className="absolute top-5 right-5 text-white/50 hover:text-white cursor-pointer"
-              aria-label="Close modal"
+              aria-label="Pəncərəni bağla"
             >
               <X className="w-5 h-5" />
             </button>
 
             <p className="text-[10px] tracking-[0.28em] uppercase text-[#D4A95E] mb-1">
-              {projectConfig.brandName} · Private Presentation
+              {projectConfig.brandName} · Fərdi təqdimat
             </p>
-            <h2 className="font-display text-3xl font-light mb-2">Book a Viewing</h2>
+            <h2 className="font-display text-3xl font-light mb-2">Baxışa yazıl</h2>
             <p className="text-xs text-white/60 mb-6">
               Mərtəbə {activeFloor.floorNumber} · {activeApt.nameAz} ({activeApt.totalArea}) üçün təqdimat.
             </p>

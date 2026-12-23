@@ -24,6 +24,10 @@ export interface WalkTargetRequest {
 }
 
 interface AppState {
+  block: 'A'|'B';
+  entering: boolean;
+  playing: boolean;
+  setPlaying: (playing:boolean)=>void;
   stage: AppStage;
   dollhouseMode: DollhouseMode;
   walkMode: WalkMode;
@@ -90,6 +94,8 @@ const initialDebug =
   new URLSearchParams(window.location.search).get('debug') === 'true';
 
 export const useAppStore = create<AppState>((set, get) => ({
+  block:'A', entering:false, playing:false,
+  setPlaying:playing=>set({playing}),
   stage: 'HERO',
   dollhouseMode: 'APARTMENT',
   walkMode: 'FREE',
@@ -165,7 +171,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       selectedDesign: floorIndex !== undefined ? floor.defaultDesign : state.selectedDesign,
       dollhouseMode: mode ?? state.dollhouseMode,
       hideHeroUI: false,
-      stage: 'ZOOM_TO_FLOOR',
+      stage: 'DOLLHOUSE',
+      visualQuality: 'REALTIME_3D',
+      selectedFlatLabel: null,
     });
   },
 

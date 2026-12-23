@@ -240,7 +240,7 @@ function ProceduralSinpasComplex() {
       );
     }
     if (interiorGlowRef.current) {
-      const targetIntensity = stage === 'ZOOM_TO_FLOOR' ? 2.2 : 1.35;
+      const targetIntensity = 0.45;
       interiorGlowRef.current.emissiveIntensity = THREE.MathUtils.lerp(
         interiorGlowRef.current.emissiveIntensity,
         targetIntensity,
@@ -454,20 +454,20 @@ function ProceduralSinpasComplex() {
             ref={interiorGlowRef}
             color="#f5b971"
             emissive="#f5b971"
-            emissiveIntensity={1.35}
+            emissiveIntensity={0.45}
             transparent
-            opacity={stage === 'ZOOM_TO_FLOOR' ? 0.5 : 0.26}
+            opacity={0.15}
             roughness={0.2}
             toneMapped={false}
           />
         </mesh>
         <mesh position={[0, (floorHeight - 0.2) / 2, 0]}>
           <boxGeometry args={[blockW * 2 + wingGap + 1.6, 0.16, blockD + 1.6]} />
-          <meshStandardMaterial color="#ffd89e" emissive="#f5b971" emissiveIntensity={2.0} toneMapped={false} />
+          <meshStandardMaterial color="#ffd89e" emissive="#f5b971" emissiveIntensity={0.55} />
         </mesh>
         <mesh position={[0, -(floorHeight - 0.2) / 2, 0]}>
           <boxGeometry args={[blockW * 2 + wingGap + 1.6, 0.16, blockD + 1.6]} />
-          <meshStandardMaterial color="#ffd89e" emissive="#f5b971" emissiveIntensity={2.0} toneMapped={false} />
+          <meshStandardMaterial color="#ffd89e" emissive="#f5b971" emissiveIntensity={0.55} />
         </mesh>
       </group>
 
@@ -488,7 +488,7 @@ function ProceduralSinpasComplex() {
             onClick={(e) => {
               e.stopPropagation();
               document.body.style.cursor = 'auto';
-              enterResidence(idx);
+              if (e.delta <= 5) enterResidence(idx, 'APARTMENT');
             }}
           >
             <boxGeometry args={[blockW * 2 + wingGap + 1.7, floorHeight, blockD + 1.7]} />
