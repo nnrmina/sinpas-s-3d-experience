@@ -2,7 +2,7 @@ import { Component, ReactNode, Suspense, useLayoutEffect, useState, useRef } fro
 import * as THREE from 'three';
 import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, useProgress } from '@react-three/drei';
-import { EffectComposer, Bloom, N8AO } from '@react-three/postprocessing';
+import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { useAppStore } from '../store/useAppStore';
 import { ApartmentCutaway } from './ApartmentCutaway';
 import { FullFloorCutaway } from './FullFloorCutaway';
@@ -165,10 +165,9 @@ function SceneContent() {
       {!showPanorama && <CameraRig />}
       {isDebugMode && <DebugCalibratorScene />}
 
-      {/* Real-time N8AO Architectural Shadows + Warm Subtle Bloom in Walkthrough (skip heavy N8AO in Dollhouse for instant transitions!) */}
+      {/* Use the sun shadow map without a second screen-space shadow layer. */}
       {showApartment && stage === 'WALKTHROUGH' && (
         <EffectComposer multisampling={0}>
-          <N8AO halfRes aoRadius={0.48} intensity={2.8} distanceFalloff={1.1} quality="performance" />
           <Bloom mipmapBlur luminanceThreshold={1.15} intensity={0.13} radius={0.48} />
         </EffectComposer>
       )}
